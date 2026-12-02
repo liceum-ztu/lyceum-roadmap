@@ -116,7 +116,16 @@
     body[data-theme="dark"] #top .bg-white{background:var(--surface)!important}
     body[data-theme="dark"] #top .text-slate-600{color:var(--text-muted)!important}
     body[data-theme="dark"] #mobileMenu{background:var(--surface)!important;border-color:var(--line)!important}
-\n  </style>
+\n
+    /* Focus the public landing page on the eight roadmap cards only. */
+    body:not(.admin-mode) #calendar,body:not(.admin-mode) #profiles,body:not(.admin-mode) #preparation,
+    body:not(.admin-mode) #documents,body:not(.admin-mode) #news,body:not(.admin-mode) #faq,
+    body:not(.admin-mode) #contacts{display:none!important}
+    body[data-theme="dark"] #roadmap .roadmap-card-connector{background:var(--surface)!important;border-color:var(--line)!important}
+    body[data-theme="dark"] #roadmap .roadmap-card-connector h3{color:#A9CCF8!important}
+    #roadmap .roadmap-card-connector{min-height:190px}
+
+  </style>
 </head>
 <body class="antialiased selection:bg-[#224D83] selection:text-white">
 
@@ -165,80 +174,30 @@
     </div>
   </div>
 
-  <!-- Main Sticky Header -->
+  <!-- Simple header -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[76px] flex items-center justify-between gap-4">
-      <a href="#top" onclick="switchAppMode('public')" class="flex items-center min-w-0" aria-label="Науковий ліцей — на головну">
-        <img src="./assets/lyceum-logo.webp" alt="Науковий ліцей Житомирської політехніки" class="w-[150px] sm:w-[190px] h-auto max-h-[66px] object-contain shrink-0">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-4">
+      <a href="#roadmap" onclick="switchAppMode('public')" aria-label="На головну" class="flex items-center min-w-0">
+        <img src="./assets/lyceum-logo.webp" alt="Науковий ліцей Житомирської політехніки" class="w-[150px] sm:w-[190px] max-h-[60px] h-auto object-contain">
       </a>
-      <nav id="publicNavLinks" class="hidden xl:flex items-center gap-5 text-sm font-semibold text-slate-700">
-        <a href="#roadmap" class="hover:text-[#224D83] transition">Дорожня карта</a><a href="#profiles" class="hover:text-[#224D83] transition">Профілі</a><a href="#preparation" class="hover:text-[#224D83] transition">Підготовка</a><a href="#documents" class="hover:text-[#224D83] transition">Документи</a><a href="#faq" class="hover:text-[#224D83] transition">FAQ</a>
-      </nav>
-      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-        <button id="themeToggleBtn" type="button" onclick="toggleTheme()" aria-label="Увімкнути темну тему" title="Змінити тему"><svg id="themeToggleIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l-1.42 1.42m11.3-11.3 1.42-1.42"/></svg><span class="hidden sm:inline">Тема</span></button>
-        <button id="btnInstallPwaTop" onclick="triggerPwaInstall()" class="hidden sm:inline-flex items-center gap-1.5 bg-[#4CAD3B] hover:bg-[#3f9430] text-white font-bold text-xs px-3 py-2 rounded-lg transition shadow-sm">Встановити</button>
-        <button onclick="openRegistrationModal()" class="hidden sm:inline-flex bg-[#EE781C] hover:bg-[#d96912] text-white font-bold text-sm px-4 py-2.5 rounded-xl transition">Подати заявку</button>
-        <button id="mobileMenuBtn" onclick="toggleMobileMenu()" aria-label="Відкрити меню навігації" class="xl:hidden p-2.5 rounded-xl bg-slate-100 text-[#224D83] hover:bg-slate-200 transition"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-      </div>
+      <button id="themeToggleBtn" type="button" onclick="toggleTheme()" aria-label="Увімкнути темну тему" title="Змінити тему" class="shrink-0">
+        <svg id="themeToggleIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l-1.42-1.42m11.3-11.3 1.42-1.42"/></svg><span class="hidden sm:inline">Тема</span>
+      </button>
     </div>
-    <div id="mobileMenu" class="hidden xl:hidden bg-white border-t border-slate-200 px-4 py-4 shadow-lg"><div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm font-semibold text-slate-700">
-      <a href="#roadmap" onclick="toggleMobileMenu()" class="p-3 rounded-xl hover:bg-[#F4F7FB]">Дорожня карта</a><a href="#calendar" onclick="toggleMobileMenu()" class="p-3 rounded-xl hover:bg-[#F4F7FB]">Календар</a><a href="#profiles" onclick="toggleMobileMenu()" class="p-3 rounded-xl hover:bg-[#F4F7FB]">Профілі навчання</a><a href="#preparation" onclick="toggleMobileMenu()" class="p-3 rounded-xl hover:bg-[#F4F7FB]">Підготовка</a><a href="#documents" onclick="toggleMobileMenu()" class="p-3 rounded-xl hover:bg-[#F4F7FB]">Документи</a><a href="#news" onclick="toggleMobileMenu()" class="p-3 rounded-xl hover:bg-[#F4F7FB]">Оголошення</a><a href="#faq" onclick="toggleMobileMenu()" class="p-3 rounded-xl hover:bg-[#F4F7FB]">Запитання</a><a href="#contacts" onclick="toggleMobileMenu()" class="p-3 rounded-xl hover:bg-[#F4F7FB]">Контакти</a>
-    </div></div>
   </header>
 
-  <!-- ===================================================================== -->
   <!-- VIEW 1: PUBLIC APPLICANT PORTAL                                       -->
   <!-- ===================================================================== -->
   <main id="publicPortalView">
 
     <!-- HERO SECTION (First screen: Title, Greeting, Primary CTA & Roadmap Start) -->
-    <section id="top" class="bg-[var(--page-bg)] text-[var(--text-main)] pt-10 pb-10 lg:pt-14 lg:pb-14">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"><div class="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-        <div class="lg:col-span-7 space-y-5">
-          <div class="inline-flex items-center gap-2 text-[#224D83] text-xs sm:text-sm font-bold tracking-wide uppercase"><span class="w-2 h-2 rounded-full bg-[#4CAD3B]"></span>Путівник для учнів 9-х класів та батьків</div>
-          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight text-[#224D83]">Твій шлях до<br class="hidden sm:block"> Наукового ліцею</h1>
-          <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">Коротко про головне: кроки вступу, профілі навчання, підготовка та документи. Детальні пояснення — у перевірених матеріалах за посиланнями.</p>
-          <div class="flex flex-wrap items-center gap-3 pt-1"><a href="#roadmap" class="bg-[#224D83] hover:bg-[#193963] text-white font-bold text-sm px-5 py-3 rounded-xl transition inline-flex items-center gap-2">Переглянути етапи <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-6-6 6 6-6 6"/></svg></a><button onclick="switchAppMode('pwa')" class="border border-slate-300 bg-white hover:bg-slate-50 text-[#224D83] font-bold text-sm px-5 py-3 rounded-xl transition">Мій прогрес</button></div>
-          <div class="flex flex-wrap gap-3 pt-2 text-xs font-semibold text-slate-500"><span>● Короткі інструкції</span><span>● Офіційні джерела</span><span>● Особистий прогрес</span></div>
-        </div>
-        <div class="lg:col-span-5"><div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
-          <div class="flex items-start justify-between gap-3 pb-4 border-b border-slate-100"><div><p class="text-xs uppercase tracking-wider text-slate-500 font-bold">Твоя дорожня карта</p><h2 id="heroActiveStageTitle" class="text-lg font-extrabold text-[#224D83] mt-1">Почни з першого кроку</h2></div><span class="w-10 h-10 rounded-xl bg-[#F4F7FB] text-[#224D83] flex items-center justify-center"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19.5A2.5 2.5 0 016.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></span></div>
-          <div class="py-4"><div class="flex justify-between text-xs font-semibold text-slate-600 mb-2"><span>Відкриті етапи</span><span id="heroProgressLabel">1 з 8 етапів відкрито</span></div><div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div id="heroProgressBar" class="h-full bg-[#4CAD3B] rounded-full transition-all duration-500" style="width:12.5%"></div></div></div>
-          <div class="bg-[#F4F7FB] rounded-xl p-4 flex items-start gap-3"><svg class="w-5 h-5 text-[#EE781C] shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><p class="text-xs text-slate-600 leading-relaxed"><strong class="text-[#224D83]">Важливо:</strong> дати, кількість місць та умови кампанії 2027 з'являтимуться після офіційного підтвердження. До того часу буде позначка «Інформація готується».</p></div>
-        </div></div>
-      </div></div>
-    </section>
-    <!-- =================================================================== -->
-    <!-- SECTION: INTERACTIVE ROADMAP (8 STAGES)                             -->
-    <!-- =================================================================== -->
-    <section id="roadmap" class="py-12 lg:py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-        <div>
-          <span class="text-xs font-bold uppercase tracking-widest text-[#EE781C]">Покроковий маршрут</span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-[#224D83] mt-1">
-            Інтерактивна дорожня карта вступника
-          </h2>
-          <p class="text-sm sm:text-base text-slate-600 mt-1.5 max-w-2xl">
-            Натисніть на будь-який етап або кнопку «Детальніше», щоб переглянути вимоги, інструкції, матеріали та офіційні документи кроку.
-          </p>
-        </div>
-
-        <!-- Status Legend -->
-        <div class="flex flex-wrap items-center gap-2 sm:gap-3 bg-white px-4 py-2.5 rounded-2xl border border-slate-200/80 shadow-sm text-xs font-semibold">
-          <span class="inline-flex items-center gap-1.5 text-slate-700"><span class="w-2.5 h-2.5 rounded-full bg-[#4CAD3B]"></span>Завершено</span>
-          <span class="inline-flex items-center gap-1.5 text-slate-700"><span class="w-2.5 h-2.5 rounded-full bg-[#EE781C]"></span>Триває</span>
-          <span class="inline-flex items-center gap-1.5 text-slate-700"><span class="w-2.5 h-2.5 rounded-full bg-[#224D83]"></span>Заплановано</span>
-          <span class="inline-flex items-center gap-1.5 text-slate-700"><span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>Інформація незабаром</span>
-        </div>
+    <section id="roadmap" class="py-8 sm:py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto min-h-[75vh]">
+      <div class="mb-6 sm:mb-8">
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-[#224D83]">Дорожня карта вступника</h1>
+        <p class="text-sm text-slate-600 mt-1">Обери етап, щоб побачити коротку інструкцію та корисні посилання.</p>
       </div>
-
-      <!-- Roadmap Cards Container (Responsive Grid on Desktop / Vertical Timeline on Mobile) -->
-      <div id="roadmapContainer" class="roadmap-grid relative pl-7 lg:pl-0 border-l-4 border-[#224D83]/20 lg:border-l-0 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-5">
-        <!-- Rendered dynamically by JS -->
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
+      <div id="roadmapContainer" class="roadmap-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+    </section>    <!-- =================================================================== -->
     <!-- SECTION: APPLICANT CALENDAR (CALENDAR GRID + CHRONOLOGICAL LIST)    -->
     <!-- =================================================================== -->
     <section id="calendar" class="py-12 lg:py-16 bg-white border-y border-slate-200/80">
@@ -1874,7 +1833,7 @@
     }
 
     function renderHeroStatus() {
-      const publishedStages = portalData.stages.filter(s => s.published).sort((a, b) => a.order - b.order);
+      const publishedStages = portalData.stages.filter(s => s.published).sort((a, b) => a.order - b.order).slice(0, 8);
       const activeStage = publishedStages.find(s => s.status === 'active') || publishedStages[0];
       const completedOrActiveCount = publishedStages.filter(s => s.status === 'completed' || s.status === 'active').length;
 
@@ -1891,7 +1850,8 @@
       const container = document.getElementById('roadmapContainer');
       const publishedStages = portalData.stages
         .filter(s => s.published)
-        .sort((a, b) => a.order - b.order);
+        .sort((a, b) => a.order - b.order)
+        .slice(0, 8);
 
       container.innerHTML = publishedStages.map((stage) => {
         const st = getStatusConfig(stage.status);
