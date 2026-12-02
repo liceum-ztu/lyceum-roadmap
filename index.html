@@ -131,22 +131,10 @@
   <!-- Toast Notification Container (No alert() or confirm()) -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-  <!-- Minimal navigation -->
-  <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3">
-      <span class="text-sm font-bold tracking-tight text-[#224D83] dark:text-white">Вступ 2027</span>
-      <div class="flex items-center gap-2">
-        <span id="cloudStatusBadge" title="Статус підключення" class="inline-flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-          <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-[#EE781C] animate-pulse"></span>
-          <span id="cloudStatusText" class="hidden sm:inline">Підключення...</span>
-        </span>
-        <button id="themeToggleBtn" type="button" onclick="toggleTheme()" aria-label="Змінити тему" title="Змінити тему" class="min-w-9 min-h-9 inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 text-[#224D83] dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-          <svg id="themeToggleIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
-        </button>
-        <button id="btnModeAdmin" onclick="switchAppMode('admin')" class="min-h-9 px-3 rounded-lg bg-[#224D83] hover:bg-[#193963] text-white text-xs font-semibold transition" aria-label="Відкрити адмін-панель">Адмін</button>
-      </div>
-    </div>
-  </header>
+  <!-- Мінімальний доступ адміністратора; службовий статус Firebase не показуємо в меню -->
+  <div class="fixed top-3 right-3 z-40">
+    <button id="btnModeAdmin" onclick="switchAppMode('admin')" class="min-h-9 px-3 rounded-lg bg-[#224D83] hover:bg-[#193963] text-white text-xs font-semibold shadow-sm transition" aria-label="Відкрити адмін-панель">Адмін</button>
+  </div>
 
   <!-- VIEW 1: PUBLIC APPLICANT PORTAL                                       -->
   <!-- ===================================================================== -->
