@@ -100,8 +100,7 @@
     body[data-theme="dark"] [class~="border-slate-200"],body[data-theme="dark"] [class~="border-slate-300"],body[data-theme="dark"] [class~="border-slate-100"]{border-color:var(--line)!important}
     body[data-theme="dark"] input,body[data-theme="dark"] select,body[data-theme="dark"] textarea{background:#101D30!important;color:var(--text-main)!important;border-color:var(--line)!important}
     body[data-theme="dark"] .shadow-sm,body[data-theme="dark"] .shadow-md,body[data-theme="dark"] .shadow-lg,body[data-theme="dark"] .shadow-xl{box-shadow:0 8px 28px rgba(0,0,0,.22)!important}
-    #themeToggleBtn{min-width:38px;min-height:36px;border:1px solid rgba(255,255,255,.28);border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:6px 10px;color:#fff;background:rgba(255,255,255,.10);transition:background .2s ease}
-    #themeToggleBtn:hover{background:rgba(255,255,255,.19)}#themeToggleBtn:focus-visible{outline:3px solid #EE781C;outline-offset:2px}
+    #themeToggleBtn:focus-visible,#btnModeAdmin:focus-visible{outline:3px solid #EE781C;outline-offset:2px}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
     /* Refined minimal UI surfaces and theme support */
@@ -132,51 +131,20 @@
   <!-- Toast Notification Container (No alert() or confirm()) -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-  <!-- Top Utility & Mode Switcher Bar -->
-  <div class="bg-[#193963] text-white text-xs py-2 px-4 border-b border-white/10">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-3">
-        <span id="cloudStatusBadge" class="inline-flex items-center gap-1.5 font-medium text-white/95 bg-white/10 px-2.5 py-1 rounded-full">
+  <!-- Minimal navigation -->
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3">
+      <span class="text-sm font-bold tracking-tight text-[#224D83] dark:text-white">Вступ 2027</span>
+      <div class="flex items-center gap-2">
+        <span id="cloudStatusBadge" title="Статус підключення" class="inline-flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
           <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-[#EE781C] animate-pulse"></span>
-          <span id="cloudStatusText">Підключення до хмари...</span>
+          <span id="cloudStatusText" class="hidden sm:inline">Підключення...</span>
         </span>
-        <span class="hidden lg:inline text-white/40">|</span>
-        <a href="https://lyceum.ztu.edu.ua/" target="_blank" rel="noopener noreferrer" class="hidden lg:inline-flex items-center gap-1 text-white/80 hover:text-white transition">
-          Офіційний сайт ліцею
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-        </a>
-      </div>
-
-      <!-- Mode Switcher: Applicant Portal vs PWA Progress Tracker vs Admin Panel -->
-      <div class="flex items-center gap-2 ml-auto">
-        <button id="btnInstallPwaTop" onclick="triggerPwaInstall()" class="hidden sm:inline-flex items-center gap-1.5 bg-[#4CAD3B] hover:bg-[#3f9430] text-white font-bold text-xs px-3 py-1.5 rounded-lg transition shadow-sm">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-          <span>Встановити PWA</span>
+        <button id="themeToggleBtn" type="button" onclick="toggleTheme()" aria-label="Змінити тему" title="Змінити тему" class="min-w-9 min-h-9 inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 text-[#224D83] dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg id="themeToggleIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
         </button>
-
-        <div class="bg-[#224D83] p-0.5 rounded-xl border border-white/15 flex items-center" role="tablist" aria-label="Перемикач режиму порталу">
-          <button id="btnModePublic" onclick="switchAppMode('public')" class="px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold text-xs transition bg-white text-[#224D83] shadow-sm">
-            Портал вступника
-          </button>
-          <button id="btnModeAdmin" onclick="switchAppMode('admin')" class="px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold text-xs transition text-white/90 hover:text-white flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5 text-[#EE781C]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-            <span class="hidden sm:inline">Адмін-панель</span>
-            <span class="sm:hidden">Адмін</span>
-          </button>
-        </div>
+        <button id="btnModeAdmin" onclick="switchAppMode('admin')" class="min-h-9 px-3 rounded-lg bg-[#224D83] hover:bg-[#193963] text-white text-xs font-semibold transition" aria-label="Відкрити адмін-панель">Адмін</button>
       </div>
-    </div>
-  </div>
-
-  <!-- Simple header -->
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-4">
-      <a href="#roadmap" onclick="switchAppMode('public')" aria-label="На головну" class="flex items-center min-w-0">
-        <span class="text-sm sm:text-base font-extrabold tracking-tight text-[#224D83] dark:text-white">Дорожня карта вступника</span>
-      </a>
-      <button id="themeToggleBtn" type="button" onclick="toggleTheme()" aria-label="Увімкнути темну тему" title="Змінити тему" class="shrink-0">
-        <svg id="themeToggleIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l-1.42-1.42m11.3-11.3 1.42-1.42"/></svg><span class="hidden sm:inline">Тема</span>
-      </button>
     </div>
   </header>
 
