@@ -88,6 +88,21 @@
     .accordion-content {
       transition: max-height 0.3s ease-out, opacity 0.25s ease;
     }
+
+    /* Minimal corporate light/dark design system */
+    :root{color-scheme:light;--page-bg:#F4F7FB;--surface:#FFFFFF;--surface-muted:#EEF3F9;--text-main:#172B45;--text-muted:#64748B;--line:#DCE4EE}
+    body[data-theme="dark"]{color-scheme:dark;--page-bg:#0D1727;--surface:#142238;--surface-muted:#1B2D46;--text-main:#EAF0F8;--text-muted:#AAB8CC;--line:#30435D;background:var(--page-bg)!important;color:var(--text-main)!important}
+    body[data-theme="dark"] header,body[data-theme="dark"] #mobileMenu{background:rgba(17,31,51,.97)!important;border-color:var(--line)!important}
+    body[data-theme="dark"] [class~="bg-white"],body[data-theme="dark"] [class~="bg-slate-50"],body[data-theme="dark"] [class~="bg-[#F4F7FB]"],body[data-theme="dark"] [class~="bg-[#F8FAFC]"]{background-color:var(--surface)!important}
+    body[data-theme="dark"] [class~="bg-slate-100"],body[data-theme="dark"] [class~="bg-slate-200"],body[data-theme="dark"] [class~="bg-[#E8EEF5]"]{background-color:var(--surface-muted)!important}
+    body[data-theme="dark"] [class~="text-slate-900"],body[data-theme="dark"] [class~="text-slate-800"],body[data-theme="dark"] [class~="text-slate-700"],body[data-theme="dark"] [class~="text-[#224D83]"]{color:var(--text-main)!important}
+    body[data-theme="dark"] [class~="text-slate-600"],body[data-theme="dark"] [class~="text-slate-500"],body[data-theme="dark"] [class~="text-slate-400"]{color:var(--text-muted)!important}
+    body[data-theme="dark"] [class~="border-slate-200"],body[data-theme="dark"] [class~="border-slate-300"],body[data-theme="dark"] [class~="border-slate-100"]{border-color:var(--line)!important}
+    body[data-theme="dark"] input,body[data-theme="dark"] select,body[data-theme="dark"] textarea{background:#101D30!important;color:var(--text-main)!important;border-color:var(--line)!important}
+    body[data-theme="dark"] .shadow-sm,body[data-theme="dark"] .shadow-md,body[data-theme="dark"] .shadow-lg,body[data-theme="dark"] .shadow-xl{box-shadow:0 8px 28px rgba(0,0,0,.22)!important}
+    #themeToggleBtn{min-width:38px;min-height:36px;border:1px solid rgba(255,255,255,.28);border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:6px 10px;color:#fff;background:rgba(255,255,255,.10);transition:background .2s ease}
+    #themeToggleBtn:hover{background:rgba(255,255,255,.19)}#themeToggleBtn:focus-visible{outline:3px solid #EE781C;outline-offset:2px}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
   </style>
 </head>
 <body class="antialiased selection:bg-[#224D83] selection:text-white">
@@ -112,6 +127,8 @@
 
       <!-- Mode Switcher: Applicant Portal vs PWA Progress Tracker vs Admin Panel -->
       <div class="flex items-center gap-2 ml-auto">
+        <button id="themeToggleBtn" type="button" onclick="toggleTheme()" aria-label="Увімкнути темну тему" title="Змінити тему"><svg id="themeToggleIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><span class="hidden sm:inline">Тема</span></button>
+
         <button id="btnInstallPwaTop" onclick="triggerPwaInstall()" class="hidden sm:inline-flex items-center gap-1.5 bg-[#4CAD3B] hover:bg-[#3f9430] text-white font-bold text-xs px-3 py-1.5 rounded-lg transition shadow-sm">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
           <span>Встановити PWA</span>
@@ -3727,8 +3744,13 @@
       downloadTextFile(`backup_roadmap_2027_${new Date().toISOString().slice(0,10)}.json`, json);
     }
 
+
+    function applyTheme(theme){const resolved=theme==='dark'?'dark':'light';document.body.dataset.theme=resolved;const button=document.getElementById('themeToggleBtn');const icon=document.getElementById('themeToggleIcon');if(button){button.setAttribute('aria-label',resolved==='dark'?'Увімкнути світлу тему':'Увімкнути темну тему');button.title=resolved==='dark'?'Світла тема':'Темна тема';}if(icon){icon.innerHTML=resolved==='dark'?'<path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/>':'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>';}}
+    function toggleTheme(){const next=document.body.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('ztu_roadmap_theme',next);}catch(e){}applyTheme(next);}
+
     // Expose functions globally for inline HTML event handlers
     Object.assign(window, {
+      toggleTheme,
       switchAppMode,
       toggleMobileMenu,
       openStageModal,
@@ -3798,6 +3820,9 @@
 
     // Initial render, URL parameter routing (?view=pwa / ?admin=1) & Firebase connection
     window.addEventListener('DOMContentLoaded', () => {
+      let savedTheme = null;
+      try { savedTheme = localStorage.getItem('ztu_roadmap_theme'); } catch (e) {}
+      applyTheme(savedTheme || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
       setupPwaManifest();
       renderAllPublicSections();
       renderPwaTrackerView();
