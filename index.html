@@ -1833,6 +1833,12 @@
     }
 
     function renderHeroStatus() {
+      // The simplified landing page no longer contains the old hero progress widgets.
+      const titleEl = document.getElementById('heroActiveStageTitle');
+      const labelEl = document.getElementById('heroProgressLabel');
+      const barEl = document.getElementById('heroProgressBar');
+      if (!titleEl || !labelEl || !barEl) return;
+
       const publishedStages = portalData.stages.filter(s => s.published).sort((a, b) => a.order - b.order).slice(0, 8);
       const activeStage = publishedStages.find(s => s.status === 'active') || publishedStages[0];
       const completedOrActiveCount = publishedStages.filter(s => s.status === 'completed' || s.status === 'active').length;
@@ -1848,6 +1854,7 @@
 
     function renderRoadmap() {
       const container = document.getElementById('roadmapContainer');
+      if (!container) return;
       const publishedStages = portalData.stages
         .filter(s => s.published)
         .sort((a, b) => a.order - b.order)
