@@ -149,8 +149,6 @@
 
       <!-- Mode Switcher: Applicant Portal vs PWA Progress Tracker vs Admin Panel -->
       <div class="flex items-center gap-2 ml-auto">
-        <button id="themeToggleBtn" type="button" onclick="toggleTheme()" aria-label="Увімкнути темну тему" title="Змінити тему"><svg id="themeToggleIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><span class="hidden sm:inline">Тема</span></button>
-
         <button id="btnInstallPwaTop" onclick="triggerPwaInstall()" class="hidden sm:inline-flex items-center gap-1.5 bg-[#4CAD3B] hover:bg-[#3f9430] text-white font-bold text-xs px-3 py-1.5 rounded-lg transition shadow-sm">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
           <span>Встановити PWA</span>
@@ -159,10 +157,6 @@
         <div class="bg-[#224D83] p-0.5 rounded-xl border border-white/15 flex items-center" role="tablist" aria-label="Перемикач режиму порталу">
           <button id="btnModePublic" onclick="switchAppMode('public')" class="px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold text-xs transition bg-white text-[#224D83] shadow-sm">
             Портал вступника
-          </button>
-          <button id="btnModePwa" onclick="switchAppMode('pwa')" class="px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold text-xs transition text-white/90 hover:text-white flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5 text-[#4CAD3B]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            <span>PWA: Мій прогрес</span>
           </button>
           <button id="btnModeAdmin" onclick="switchAppMode('admin')" class="px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold text-xs transition text-white/90 hover:text-white flex items-center gap-1.5">
             <svg class="w-3.5 h-3.5 text-[#EE781C]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
@@ -178,7 +172,7 @@
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-4">
       <a href="#roadmap" onclick="switchAppMode('public')" aria-label="На головну" class="flex items-center min-w-0">
-        <img src="./assets/lyceum-logo.webp" alt="Науковий ліцей Житомирської політехніки" class="w-[150px] sm:w-[190px] max-h-[60px] h-auto object-contain">
+        <span class="text-sm sm:text-base font-extrabold tracking-tight text-[#224D83] dark:text-white">Дорожня карта вступника</span>
       </a>
       <button id="themeToggleBtn" type="button" onclick="toggleTheme()" aria-label="Увімкнути темну тему" title="Змінити тему" class="shrink-0">
         <svg id="themeToggleIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l-1.42-1.42m11.3-11.3 1.42-1.42"/></svg><span class="hidden sm:inline">Тема</span>
@@ -1644,38 +1638,25 @@
       const publicView = document.getElementById('publicPortalView');
       const pwaView = document.getElementById('pwaTrackerView');
       const adminView = document.getElementById('adminPanelView');
-
       const btnPublic = document.getElementById('btnModePublic');
-      const btnPwa = document.getElementById('btnModePwa');
       const btnAdmin = document.getElementById('btnModeAdmin');
-      const publicNav = document.getElementById('publicNavLinks');
 
-      publicView.classList.add('hidden');
-      pwaView.classList.add('hidden');
-      adminView.classList.add('hidden');
-
+      [publicView, pwaView, adminView].forEach(view => view?.classList.add('hidden'));
       const inactiveClass = 'px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold text-xs transition text-white/90 hover:text-white flex items-center gap-1.5';
-      btnPublic.className = inactiveClass;
-      btnPwa.className = inactiveClass;
-      btnAdmin.className = inactiveClass;
+      if (btnPublic) btnPublic.className = inactiveClass;
+      if (btnAdmin) btnAdmin.className = inactiveClass;
 
       if (mode === 'admin') {
-        adminView.classList.remove('hidden');
-        publicNav.classList.add('xl:hidden');
-        publicNav.classList.remove('xl:flex');
-        btnAdmin.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold text-xs transition bg-white text-[#224D83] shadow-sm flex items-center gap-1.5';
+        adminView?.classList.remove('hidden');
+        if (btnAdmin) btnAdmin.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold text-xs transition bg-white text-[#224D83] shadow-sm flex items-center gap-1.5';
         updateAdminAuthUI();
-      } else if (mode === 'pwa') {
+      } else if (mode === 'pwa' && pwaView) {
+        // Keep the legacy direct PWA route working, but do not expose a separate progress menu.
         pwaView.classList.remove('hidden');
-        publicNav.classList.add('xl:hidden');
-        publicNav.classList.remove('xl:flex');
-        btnPwa.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold text-xs transition bg-white text-[#224D83] shadow-sm flex items-center gap-1.5';
         renderPwaTrackerView();
       } else {
-        publicView.classList.remove('hidden');
-        publicNav.classList.add('xl:flex');
-        publicNav.classList.remove('xl:hidden');
-        btnPublic.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold text-xs transition bg-white text-[#224D83] shadow-sm';
+        publicView?.classList.remove('hidden');
+        if (btnPublic) btnPublic.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold text-xs transition bg-white text-[#224D83] shadow-sm';
         renderAllPublicSections();
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
