@@ -1699,6 +1699,7 @@
         showToast('Відмітку про виконання знято', 'info');
       }
       saveUserProgress();
+      renderRoadmap();
       renderPwaTrackerView();
     }
 
@@ -1860,10 +1861,19 @@
         .sort((a, b) => a.order - b.order)
         .slice(0, 8);
 
-      container.innerHTML = publishedStages.map((stage) => {
+      const doneCount = publishedStages.filter(stage => userCompletedStages.includes(stage.id)).length;
+      const progressPercent = publishedStages.length ? Math.round(doneCount / publishedStages.length * 100) : 0;
+      container.innerHTML = `
+        <div class="col-span-full flex items-center justify-between gap-3 px-1 pb-1">
+          <span class="text-xs sm:text-sm font-bold text-slate-600">Мій прогрес: ${doneCount} із ${publishedStages.length} етапів</span>
+          <span class="text-xs sm:text-sm font-extrabold text-[#4CAD3B]">${progressPercent}%</span>
+          <div class="hidden sm:block w-28 h-1.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full rounded-full bg-[#4CAD3B] transition-all" style="width:${progressPercent}%"></div></div>
+        </div>
+      ` + publishedStages.map((stage) => {
         const st = getStatusConfig(stage.status);
+        const isCompleted = userCompletedStages.includes(stage.id);
         return `
-          <div onclick="openStageModal(${stage.id})" class="roadmap-card-connector relative bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md hover:border-[#224D83]/40 transition-all duration-200 cursor-pointer flex flex-col justify-between group">
+          <div onclick="openStageModal(${stage.id})" class="roadmap-card-connector relative bg-white rounded-2xl p-5 border ${isCompleted ? 'border-[#4CAD3B] bg-[#4CAD3B]/[0.035]' : 'border-slate-200'} shadow-sm hover:shadow-md hover:border-[#224D83]/40 transition-all duration-200 cursor-pointer flex flex-col justify-between group">
             <span class="hidden"></span>
 
             <div>
@@ -1890,14 +1900,19 @@
               </p>
             </div>
 
-            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-              <span class="text-[11px] font-semibold text-slate-500 truncate">
-                ${escapeHtml(stage.dateLabel || 'Інформація готується')}
-              </span>
-              <button type="button" class="text-xs font-extrabold text-[#224D83] group-hover:text-[#EE781C] inline-flex items-center gap-1 shrink-0">
-                <span>Детальніше</span>
-                <svg class="w-4 h-4 transform group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
-              </button>
+            <div class="pt-3 border-t border-slate-100 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold text-slate-500 truncate">${escapeHtml(stage.dateLabel || 'Інформація готується')}</span>
+                <span class="text-[11px] font-bold ${isCompleted ? 'text-[#4CAD3B]' : 'text-slate-400'}">${isCompleted ? 'Виконано' : 'Не виконано'}</span>
+              </div>
+              <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full bg-[#4CAD3B] transition-all duration-300" style="width:${isCompleted ? 100 : 0}%"></div></div>
+              <div class="flex items-center justify-between gap-2">
+                <button type="button" onclick="event.stopPropagation(); toggleUserStageCompleted(${stage.id})" class="text-[11px] font-extrabold ${isCompleted ? 'text-[#4CAD3B]' : 'text-[#224D83]'} hover:text-[#EE781C] inline-flex items-center gap-1.5">
+                  <span class="w-4 h-4 rounded border flex items-center justify-center ${isCompleted ? 'bg-[#4CAD3B] border-[#4CAD3B] text-white' : 'border-slate-300'}">${isCompleted ? '✓' : ''}</span>
+                  ${isCompleted ? 'Позначено' : 'Позначити виконаним'}
+                </button>
+                <span class="text-xs font-extrabold text-[#224D83] group-hover:text-[#EE781C] inline-flex items-center gap-1 shrink-0">Детальніше <span aria-hidden="true">→</span></span>
+              </div>
             </div>
           </div>
         `;
