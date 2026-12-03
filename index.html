@@ -138,6 +138,45 @@
     body[data-theme="dark"] .header-icon-btn[aria-pressed="true"]{color:#A9CCF8;background:#203957;border-color:#456486}
     .header-icon-btn:focus-visible{outline:3px solid #EE781C;outline-offset:2px}
     .roadmap-card-connector.is-user-completed{border:1px solid #39FF88!important;box-shadow:0 0 0 1px rgba(57,255,136,.48),0 0 12px rgba(57,255,136,.42),0 0 26px rgba(57,255,136,.2)!important}
+    /* Unified roadmap card hover across light and dark themes */
+    #roadmap .roadmap-card-connector{
+      background:var(--surface)!important;
+      border-color:var(--line)!important;
+      transition:transform .32s cubic-bezier(.2,.75,.25,1),background-color .32s ease,border-color .32s ease,box-shadow .36s ease!important;
+      will-change:transform,box-shadow;
+    }
+    #roadmap .roadmap-card-connector:hover{
+      transform:translateY(-4px);
+      background:var(--surface-muted)!important;
+      border-color:rgba(238,120,28,.58)!important;
+      box-shadow:0 10px 26px rgba(34,77,131,.12),0 0 0 1px rgba(238,120,28,.12)!important;
+    }
+    body[data-theme="dark"] #roadmap .roadmap-card-connector:hover{
+      background:#1A2D46!important;
+      border-color:rgba(238,120,28,.72)!important;
+      box-shadow:0 10px 28px rgba(0,0,0,.28),0 0 0 1px rgba(238,120,28,.18)!important;
+    }
+    #roadmap .roadmap-card-connector.is-user-completed:hover{
+      border-color:#39FF88!important;
+      box-shadow:0 0 0 1px rgba(57,255,136,.45),0 0 14px rgba(57,255,136,.38),0 10px 26px rgba(57,255,136,.14)!important;
+    }
+    #roadmap .roadmap-card-connector.is-user-overdue:hover{
+      border-color:#F07836!important;
+      box-shadow:0 0 0 1px rgba(240,120,54,.32),0 0 14px rgba(240,120,54,.3),0 10px 26px rgba(229,62,35,.12)!important;
+    }
+    @media(hover:none){#roadmap .roadmap-card-connector:hover{transform:none}}
+    @media(prefers-reduced-motion:reduce){#roadmap .roadmap-card-connector{transition:none!important}#roadmap .roadmap-card-connector:hover{transform:none}}
+
+    /* Gentle orange sign-in invitation */
+    #signInNudge{animation:nudgeFloat 5s ease-in-out infinite}
+    #signInNudgeArrow{animation:nudgePoint 3.8s ease-in-out infinite}
+    #signInNudgeCta{animation:nudgeCta 5s ease-in-out infinite}
+    @keyframes nudgeFloat{0%,82%,100%{transform:translateY(0)}88%{transform:translateY(-2px)}94%{transform:translateY(0)}}
+    @keyframes nudgePoint{0%,72%,100%{transform:translateY(0);opacity:.72}80%,88%{transform:translateY(-5px);opacity:1}}
+    @keyframes nudgeCta{0%,78%,100%{box-shadow:0 0 0 0 rgba(238,120,28,0)}86%{box-shadow:0 0 0 5px rgba(238,120,28,.12)}}
+    #signInNudge[hidden]{display:none!important}
+    @media(prefers-reduced-motion:reduce){#signInNudge,#signInNudgeArrow,#signInNudgeCta{animation:none!important}}
+
     .roadmap-card-connector.is-user-overdue{border:1px solid #F07836!important;box-shadow:0 0 0 1px rgba(240,120,54,.28),0 0 12px rgba(240,120,54,.28),0 0 24px rgba(229,62,35,.16)!important}
     body[data-theme="dark"] .roadmap-card-connector.is-user-completed{border-color:#39FF88!important;box-shadow:0 0 0 1px rgba(57,255,136,.55),0 0 14px rgba(57,255,136,.48),0 0 30px rgba(57,255,136,.24)!important}
     .modal-stage-progress{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.42);background:rgba(255,255,255,.12);color:white;border-radius:9px;padding:6px 9px;font-size:10px;font-weight:800;white-space:nowrap}
@@ -236,6 +275,20 @@
 
     <!-- HERO SECTION (First screen: Title, Greeting, Primary CTA & Roadmap Start) -->
     <section id="roadmap" class="py-8 sm:py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto min-h-[75vh]">
+      <div id="signInNudge" class="mb-5 flex items-center justify-between gap-3 rounded-2xl border border-[#EE781C]/30 bg-gradient-to-r from-orange-50 via-white to-orange-50 px-4 py-3 shadow-sm">
+        <div class="flex min-w-0 items-center gap-3">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EE781C]/10 text-[#D96512]">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+          </span>
+          <div class="min-w-0">
+            <p class="text-xs sm:text-sm font-extrabold text-[#9A4310]">Відкрийте повний функціонал</p>
+            <p class="text-[11px] sm:text-xs text-[#A65A2B]">Увійдіть через Google, щоб відмічати виконані етапи та зберігати особистий прогрес.</p>
+          </div>
+        </div>
+        <button id="signInNudgeCta" type="button" onclick="handleHeaderAccountClick()" class="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-[#EE781C] px-3 py-2 text-[11px] font-extrabold text-white shadow-sm transition hover:bg-[#D96512] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EE781C]">
+          Увійти <span id="signInNudgeArrow" aria-hidden="true">↑</span>
+        </button>
+      </div>
       <div id="roadmapContainer" class="roadmap-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
     </section>    <!-- =================================================================== -->
     <!-- SECTION: APPLICANT CALENDAR (CALENDAR GRID + CHRONOLOGICAL LIST)    -->
@@ -2078,6 +2131,8 @@
         .slice(0, 8);
 
       const canTrackProgress = !!adminGoogleUser;
+      const signInNudge = document.getElementById('signInNudge');
+      if (signInNudge) signInNudge.hidden = canTrackProgress;
       const doneCount = canTrackProgress ? publishedStages.filter(stage => userCompletedStages.includes(stage.id)).length : 0;
       const progressPercent = canTrackProgress && publishedStages.length ? Math.round(doneCount / publishedStages.length * 100) : 0;
       const progressWrap = document.getElementById('headerProgressWrap');
