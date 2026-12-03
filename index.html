@@ -2337,11 +2337,11 @@
         if (confirmedEvents.length === 0) {
           container.innerHTML = `
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              <div class="lg:col-span-8 bg-[#F4F7FB] rounded-3xl p-8 text-center border border-slate-200">
+              <aside class="order-1 lg:order-2 lg:col-span-4 space-y-4">${calendarIntro}${viewSwitcher}</aside>
+              <div class="order-2 lg:order-1 lg:col-span-8 bg-[#F4F7FB] rounded-3xl p-8 text-center border border-slate-200">
                 <p class="font-bold text-[#224D83]">Затверджені дати подій наразі формуються</p>
                 <p class="text-xs sm:text-sm text-slate-600 mt-1">Щойно приймальна комісія затвердить графік на 2027 рік, події з'являться у цьому списку.</p>
               </div>
-              <aside class="lg:col-span-4 space-y-4">${calendarIntro}${viewSwitcher}</aside>
             </div>
           `;
           return;
@@ -2349,7 +2349,8 @@
 
         container.innerHTML = `
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div class="lg:col-span-8 space-y-4">
+            <aside class="order-1 lg:order-2 lg:col-span-4 space-y-4">${calendarIntro}${viewSwitcher}</aside>
+            <div class="order-2 lg:order-1 lg:col-span-8 space-y-4">
             ${confirmedEvents.map(ev => {
               const stage = portalData.stages.find(s => s.id === Number(ev.stageId));
               const formattedDate = formatDateUk(ev.date);
@@ -2376,7 +2377,6 @@
               `;
             }).join('')}
             </div>
-            <aside class="lg:col-span-4 space-y-4">${calendarIntro}${viewSwitcher}</aside>
           </div>
         `;
         return;
