@@ -2419,42 +2419,48 @@
         totalCells++;
       }
 
-      container.innerHTML = `
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div class="lg:col-span-8 bg-[#F4F7FB] p-4 sm:p-6 rounded-3xl border border-slate-200">
-            <div class="flex items-center justify-between mb-4">
-              <button onclick="changeCalendarMonth(-1)" class="p-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-[#224D83] font-bold text-xs">← Попередній</button>
-              <h3 class="text-base sm:text-lg font-extrabold text-[#224D83]">${monthNamesUk[month]}</h3>
-              <button onclick="changeCalendarMonth(1)" class="p-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-[#224D83] font-bold text-xs">Наступний →</button>
-            </div>
-
-            <div class="grid grid-cols-7 gap-1.5 sm:gap-2 text-center text-[11px] font-bold text-slate-500 mb-2">
-              <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div class="text-[#E53E23]">Сб</div><div class="text-[#E53E23]">Нд</div>
-            </div>
-
-            <div class="grid grid-cols-7 gap-1.5 sm:gap-2">
-              ${cellsHtml}
-            </div>
+      const calendarPanel = `
+        <div class="bg-[#F4F7FB] p-4 sm:p-6 rounded-3xl border border-slate-200">
+          <div class="flex items-center justify-between mb-4">
+            <button onclick="changeCalendarMonth(-1)" class="p-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-[#224D83] font-bold text-xs">← Попередній</button>
+            <h3 class="text-base sm:text-lg font-extrabold text-[#224D83]">${monthNamesUk[month]}</h3>
+            <button onclick="changeCalendarMonth(1)" class="p-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-[#224D83] font-bold text-xs">Наступний →</button>
           </div>
-
-          <div class="lg:col-span-4 space-y-4">
+          <div class="grid grid-cols-7 gap-1.5 sm:gap-2 text-center text-[11px] font-bold text-slate-500 mb-2">
+            <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div class="text-[#E53E23]">Сб</div><div class="text-[#E53E23]">Нд</div>
+          </div>
+          <div class="grid grid-cols-7 gap-1.5 sm:gap-2">${cellsHtml}</div>
+        </div>`;
+      const eventsPanel = `
+        <div class="bg-[#F4F7FB] p-5 rounded-3xl border border-slate-200">
+          <h4 class="font-extrabold text-[#224D83] text-base mb-3">Підтверджені події (${monthNamesUk[month]})</h4>
+          ${monthEvents.length > 0 ? monthEvents.map(ev => `
+            <div class="bg-white p-3.5 rounded-2xl border border-slate-200 mb-2.5 last:mb-0">
+              <span class="text-xs font-extrabold text-[#EE781C]">${formatDateUk(ev.date).full} ${ev.time ? '• ' + escapeHtml(ev.time) : ''}</span>
+              <p class="font-bold text-[#224D83] text-sm mt-0.5">${escapeHtml(ev.title)}</p>
+              <p class="text-xs text-slate-600 mt-1">${escapeHtml(ev.description)}</p>
+              <button onclick="openStageModal(${ev.stageId})" class="mt-2 text-xs font-bold text-[#224D83] hover:text-[#EE781C]">Перейти до етапу →</button>
+            </div>
+          `).join('') : `
+            <p class="text-xs text-slate-600 leading-relaxed">У цьому місяці підтверджених дат наразі немає. Події без затвердженої дати не відображаються як заплановані.</p>
+          `}
+        </div>`;
+      container.innerHTML = `
+        <!-- Mobile: title, calendar, then event list -->
+        <div class="lg:hidden space-y-4">
+          ${calendarIntro}
+          ${viewSwitcher}
+          ${calendarPanel}
+          ${eventsPanel}
+        </div>
+        <!-- Desktop: retain calendar on the left and information/events on the right -->
+        <div class="hidden lg:grid lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-8">${calendarPanel}</div>
+          <aside class="lg:col-span-4 space-y-4">
             ${calendarIntro}
             ${viewSwitcher}
-            <div class="bg-[#F4F7FB] p-5 rounded-3xl border border-slate-200">
-              <h4 class="font-extrabold text-[#224D83] text-base mb-3">Підтверджені події (${monthNamesUk[month]})</h4>
-              ${monthEvents.length > 0 ? monthEvents.map(ev => `
-                <div class="bg-white p-3.5 rounded-2xl border border-slate-200 mb-2.5 last:mb-0">
-                  <span class="text-xs font-extrabold text-[#EE781C]">${formatDateUk(ev.date).full} ${ev.time ? '• ' + escapeHtml(ev.time) : ''}</span>
-                  <p class="font-bold text-[#224D83] text-sm mt-0.5">${escapeHtml(ev.title)}</p>
-                  <p class="text-xs text-slate-600 mt-1">${escapeHtml(ev.description)}</p>
-                  <button onclick="openStageModal(${ev.stageId})" class="mt-2 text-xs font-bold text-[#224D83] hover:text-[#EE781C]">Перейти до етапу →</button>
-                </div>
-              `).join('') : `
-                <p class="text-xs text-slate-600 leading-relaxed">У цьому місяці підтверджених дат наразі немає. Події без затвердженої дати не відображаються як заплановані.</p>
-              `}
-            </div>
-
-          </div>
+            ${eventsPanel}
+          </aside>
         </div>
       `;
     }
