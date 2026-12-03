@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#224D83" />
+  <link rel="icon" type="image/png" href="https://lyceum.ztu.edu.ua/wp-content/uploads/2024/10/resize-image-online.com_1729787755_cropped-cropped-i01-_g5iu4sm7.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Ліцей 2027" />
   <meta name="description" content="Дорожня карта вступника до ВП «Науковий ліцей» Державного університету «Житомирська політехніка» на 2027 рік. Покроковий супровід, календар дат, профілі навчання, документи, реєстрація та PWA-трекер." />
@@ -1937,12 +1939,12 @@
       const parseDate = (value) => {
         if (!value) return null;
         const raw = String(value).trim();
-        let match = raw.match(/^(\\d{4})-(\\d{2})-(\\d{2})/);
+        let match = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
         if (match) return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 23, 59, 59);
-        match = raw.match(/(\\d{1,2})[.\\-/](\\d{1,2})[.\\-/](\\d{4})/);
+        match = raw.match(/(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})/);
         if (match) return new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1]), 23, 59, 59);
         const months = {'січня':0,'січень':0,'лютого':1,'лютий':1,'березня':2,'березень':2,'квітня':3,'квітень':3,'травня':4,'травень':4,'червня':5,'червень':5,'липня':6,'липень':6,'серпня':7,'серпень':7,'вересня':8,'вересень':8,'жовтня':9,'жовтень':9,'листопада':10,'листопад':10,'грудня':11,'грудень':11};
-        match = raw.toLocaleLowerCase('uk-UA').match(/(січня|січень|лютого|лютий|березня|березень|квітня|квітень|травня|травень|червня|червень|липня|липень|серпня|серпень|вересня|вересень|жовтня|жовтень|листопада|листопад|грудня|грудень)\\s+(\\d{4})/);
+        match = raw.toLocaleLowerCase('uk-UA').match(/(січня|січень|лютого|лютий|березня|березень|квітня|квітень|травня|травень|червня|червень|липня|липень|серпня|серпень|вересня|вересень|жовтня|жовтень|листопада|листопад|грудня|грудень)\s+(\d{4})/);
         if (match) return new Date(Number(match[2]), months[match[1]], new Date(Number(match[2]), months[match[1]] + 1, 0).getDate(), 23, 59, 59);
         return null;
       };
