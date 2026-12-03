@@ -167,15 +167,14 @@
     @media(hover:none){#roadmap .roadmap-card-connector:hover{transform:none}}
     @media(prefers-reduced-motion:reduce){#roadmap .roadmap-card-connector{transition:none!important}#roadmap .roadmap-card-connector:hover{transform:none}}
 
-    /* Gentle orange sign-in invitation */
-    #signInNudge{animation:nudgeFloat 5s ease-in-out infinite}
-    #signInNudgeArrow{animation:nudgePoint 3.8s ease-in-out infinite}
-    #signInNudgeCta{animation:nudgeCta 5s ease-in-out infinite}
-    @keyframes nudgeFloat{0%,82%,100%{transform:translateY(0)}88%{transform:translateY(-2px)}94%{transform:translateY(0)}}
-    @keyframes nudgePoint{0%,72%,100%{transform:translateY(0);opacity:.72}80%,88%{transform:translateY(-5px);opacity:1}}
-    @keyframes nudgeCta{0%,78%,100%{box-shadow:0 0 0 0 rgba(238,120,28,0)}86%{box-shadow:0 0 0 5px rgba(238,120,28,.12)}}
+    /* Floating sign-in reminder for guests */
+    #signInNudge{position:fixed;right:20px;top:84px;z-index:90;width:min(390px,calc(100vw - 24px));animation:nudgeAppear .28s ease-out;box-shadow:0 16px 44px rgba(15,23,42,.2)}
     #signInNudge[hidden]{display:none!important}
-    @media(prefers-reduced-motion:reduce){#signInNudge,#signInNudgeArrow,#signInNudgeCta{animation:none!important}}
+    #signInNudgeArrow{animation:nudgePoint 3.8s ease-in-out infinite}
+    @keyframes nudgeAppear{from{opacity:0;transform:translateY(-10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @keyframes nudgePoint{0%,72%,100%{transform:translateY(0);opacity:.72}80%,88%{transform:translateY(-4px);opacity:1}}
+    @media(max-width:520px){#signInNudge{top:72px;right:12px;width:calc(100vw - 24px)}}
+    @media(prefers-reduced-motion:reduce){#signInNudge,#signInNudgeArrow{animation:none!important}}
 
     .roadmap-card-connector.is-user-overdue{border:1px solid #F07836!important;box-shadow:0 0 0 1px rgba(240,120,54,.28),0 0 12px rgba(240,120,54,.28),0 0 24px rgba(229,62,35,.16)!important}
     body[data-theme="dark"] .roadmap-card-connector.is-user-completed{border-color:#39FF88!important;box-shadow:0 0 0 1px rgba(57,255,136,.55),0 0 14px rgba(57,255,136,.48),0 0 30px rgba(57,255,136,.24)!important}
@@ -226,6 +225,20 @@
   <!-- Toast Notification Container (No alert() or confirm()) -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
+        <div id="signInNudge" hidden role="status" aria-live="polite" class="flex items-start gap-3 rounded-2xl border border-[#EE781C]/40 bg-gradient-to-br from-orange-50 via-white to-orange-50 p-4 text-slate-800">
+        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EE781C]/10 text-[#D96512]">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+        </span>
+        <div class="min-w-0 flex-1">
+          <p class="text-sm font-extrabold text-[#9A4310]">Відкрийте повний функціонал</p>
+          <p class="mt-1 text-xs leading-relaxed text-[#A65A2B]">Увійдіть через Google, щоб відмічати виконані етапи та зберігати особистий прогрес.</p>
+          <button id="signInNudgeCta" type="button" onclick="handleHeaderAccountClick()" class="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-[#EE781C] px-4 py-2 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#D96512] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EE781C]">
+            Увійти через Google <span id="signInNudgeArrow" aria-hidden="true">↑</span>
+          </button>
+        </div>
+        <button type="button" onclick="dismissSignInNudge()" aria-label="Закрити нагадування" title="Закрити" class="shrink-0 rounded-lg p-1 text-slate-500 hover:bg-orange-100 hover:text-slate-800">✕</button>
+      </div>
+
   <!-- Верхнє меню: бренд, навігація, тема та вхід -->
   <header class="sticky top-0 z-40 w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
     <nav class="relative max-w-7xl mx-auto min-h-[68px] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
@@ -275,20 +288,6 @@
 
     <!-- HERO SECTION (First screen: Title, Greeting, Primary CTA & Roadmap Start) -->
     <section id="roadmap" class="py-8 sm:py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto min-h-[75vh]">
-      <div id="signInNudge" class="mb-5 flex items-center justify-between gap-3 rounded-2xl border border-[#EE781C]/30 bg-gradient-to-r from-orange-50 via-white to-orange-50 px-4 py-3 shadow-sm">
-        <div class="flex min-w-0 items-center gap-3">
-          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EE781C]/10 text-[#D96512]">
-            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
-          </span>
-          <div class="min-w-0">
-            <p class="text-xs sm:text-sm font-extrabold text-[#9A4310]">Відкрийте повний функціонал</p>
-            <p class="text-[11px] sm:text-xs text-[#A65A2B]">Увійдіть через Google, щоб відмічати виконані етапи та зберігати особистий прогрес.</p>
-          </div>
-        </div>
-        <button id="signInNudgeCta" type="button" onclick="handleHeaderAccountClick()" class="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-[#EE781C] px-3 py-2 text-[11px] font-extrabold text-white shadow-sm transition hover:bg-[#D96512] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EE781C]">
-          Увійти <span id="signInNudgeArrow" aria-hidden="true">↑</span>
-        </button>
-      </div>
       <div id="roadmapContainer" class="roadmap-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
     </section>    <!-- =================================================================== -->
     <!-- SECTION: APPLICANT CALENDAR (CALENDAR GRID + CHRONOLOGICAL LIST)    -->
@@ -1848,6 +1847,20 @@
       thumb?.classList.toggle('translate-x-5', isCalendar);
     }
 
+    function dismissSignInNudge() {
+      const nudge = document.getElementById('signInNudge');
+      if (nudge) nudge.hidden = true;
+      try { sessionStorage.setItem('ztu_signin_nudge_dismissed', '1'); } catch (e) {}
+    }
+
+    function updateSignInNudge(isSignedIn) {
+      const nudge = document.getElementById('signInNudge');
+      if (!nudge) return;
+      let dismissed = false;
+      try { dismissed = sessionStorage.getItem('ztu_signin_nudge_dismissed') === '1'; } catch (e) {}
+      nudge.hidden = !!isSignedIn || dismissed;
+    }
+
     function handleHeaderAccountClick() {
       if (!adminGoogleUser) {
         closeHeaderMenu();
@@ -2131,8 +2144,7 @@
         .slice(0, 8);
 
       const canTrackProgress = !!adminGoogleUser;
-      const signInNudge = document.getElementById('signInNudge');
-      if (signInNudge) signInNudge.hidden = canTrackProgress;
+      updateSignInNudge(canTrackProgress);
       const doneCount = canTrackProgress ? publishedStages.filter(stage => userCompletedStages.includes(stage.id)).length : 0;
       const progressPercent = canTrackProgress && publishedStages.length ? Math.round(doneCount / publishedStages.length * 100) : 0;
       const progressWrap = document.getElementById('headerProgressWrap');
@@ -3940,6 +3952,7 @@
       togglePublicView,
       updatePublicViewToggleState,
       handleHeaderAccountClick,
+      dismissSignInNudge,
       handleAdminLogout,
       switchAppMode,
       toggleMobileMenu,
