@@ -130,7 +130,7 @@
 
   </style>
 </head>
-<body class="antialiased selection:bg-[#224D83] selection:text-white">
+<body data-public-view="stages" class="antialiased selection:bg-[#224D83] selection:text-white">
 
   <!-- Toast Notification Container (No alert() or confirm()) -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
@@ -1672,8 +1672,7 @@
         renderPwaTrackerView();
       } else {
         publicView?.classList.remove('hidden');
-        document.getElementById('calendar')?.classList.add('hidden');
-        document.body.classList.remove('calendar-open');
+        setPublicSection('stages', false);
         if (btnPublic) btnPublic.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold text-xs transition bg-white text-[#224D83] shadow-sm';
         renderAllPublicSections();
       }
@@ -1705,25 +1704,36 @@
       }
     }
 
+    function setPublicSection(section, shouldScroll = true) {
+      const showCalendar = section === 'calendar';
+      const roadmap = document.getElementById('roadmap');
+      const calendar = document.getElementById('calendar');
+
+      roadmap?.classList.toggle('hidden', showCalendar);
+      calendar?.classList.toggle('hidden', !showCalendar);
+      document.body.classList.toggle('calendar-open', showCalendar);
+      document.body.dataset.publicView = showCalendar ? 'calendar' : 'stages';
+
+      renderHeaderMenuState();
+
+      const activeSection = showCalendar ? calendar : roadmap;
+      if (shouldScroll && activeSection) {
+        activeSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        activeSection.setAttribute('tabindex', '-1');
+        activeSection.focus({ preventScroll: true });
+      }
+    }
+
     function showCalendarFromMenu() {
       closeHeaderMenu();
       ensurePublicPortalView();
-      const calendar = document.getElementById('calendar');
-      if (calendar) {
-        calendar.classList.remove('hidden');
-        document.body.classList.add('calendar-open');
-        calendar.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        calendar.setAttribute('tabindex', '-1');
-        calendar.focus({ preventScroll: true });
-      }
+      setPublicSection('calendar');
     }
 
     function showRoadmapFromMenu() {
       closeHeaderMenu();
       ensurePublicPortalView();
-      document.body.classList.remove('calendar-open');
-      document.getElementById('calendar')?.classList.add('hidden');
-      document.getElementById('roadmap')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setPublicSection('stages');
     }
 
     function handleHeaderAccountClick() {
@@ -1756,8 +1766,15 @@
         if (isAdminAuthorized) accountItem += '<button onclick="switchAppMode(\'admin\'); closeHeaderMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-[#224D83] hover:bg-slate-50">Адмін-панель</button>';
         accountItem += '<button onclick="handleAdminLogout(); closeHeaderMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50">Вийти з облікового запису</button>';
       }
-      items.innerHTML = '<button onclick="showRoadmapFromMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50">Головна · 8 етапів</button>' +
-        '<button onclick="showCalendarFromMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2"><svg class="w-4 h-4 text-[#EE781C]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 3v4m8-4v4M4 9h16M5 5h14a1 1 0 011 1v13H4V6a1 1 0 011-1z"/></svg>Календар вступника 2027</button>' +
+      const selectedView = document.body.dataset.publicView || 'stages';
+      const stagesClass = selectedView === 'stages'
+        ? 'w-full text-left px-3 py-2.5 rounded-xl text-sm font-bold text-[#224D83] bg-blue-50'
+        : 'w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50';
+      const calendarClass = selectedView === 'calendar'
+        ? 'w-full text-left px-3 py-2.5 rounded-xl text-sm font-bold text-[#224D83] bg-blue-50'
+        : 'w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50';
+      items.innerHTML = '<button onclick="showRoadmapFromMenu()" aria-current="' + (selectedView === 'stages' ? 'page' : 'false') + '" class="' + stagesClass + '">Етапи</button>' +
+        '<button onclick="showCalendarFromMenu()" aria-current="' + (selectedView === 'calendar' ? 'page' : 'false') + '" class="' + calendarClass + '">Календар</button>' +
         accountItem +
         (!adminGoogleUser ? '<p class="px-3 pt-2 text-[11px] text-slate-400">Вхід потрібен лише для особистих відміток прогресу.</p>' : '');
     }
