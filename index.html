@@ -138,11 +138,11 @@
   <!-- Верхнє меню: бренд, навігація, тема та вхід -->
   <header class="sticky top-0 z-40 w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
     <nav class="relative max-w-7xl mx-auto min-h-[68px] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
-      <a href="./" class="flex items-center gap-2.5 min-w-0 group" aria-label="Дорожня карта вступника — на головну сторінку">
-        <img src="https://lyceum.ztu.edu.ua/wp-content/uploads/2024/10/resize-image-online.com_1729787755_cropped-cropped-i01-_g5iu4sm7.png" alt="Оригінальний логотип Наукового ліцею Житомирської політехніки" class="h-10 sm:h-12 max-w-[100px] sm:max-w-[125px] object-contain object-left shrink-0" />
+      <a href="./" class="flex items-center gap-1.5 sm:gap-2.5 min-w-0 group" aria-label="Дорожня карта вступника — на головну сторінку">
+        <img src="https://lyceum.ztu.edu.ua/wp-content/uploads/2024/10/resize-image-online.com_1729787755_cropped-cropped-i01-_g5iu4sm7.png" alt="Оригінальний логотип Наукового ліцею Житомирської політехніки" class="h-9 sm:h-12 max-w-[64px] sm:max-w-[125px] object-contain object-left shrink-0" />
         <span class="min-w-0 leading-tight">
-          <span class="block text-[11px] sm:text-sm font-extrabold text-[#224D83] group-hover:text-[#EE781C] transition">Дорожня карта</span>
-          <span class="block text-[10px] sm:text-xs font-semibold text-slate-600">вступника · 2027</span>
+          <span class="block text-[10px] sm:text-sm font-extrabold text-[#224D83] group-hover:text-[#EE781C] transition">Дорожня карта</span>
+          <span class="block text-[9px] sm:text-xs font-semibold text-slate-600">вступника · 2027</span>
         </span>
       </a>
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -3768,6 +3768,7 @@
     // Close modals on Escape key
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        closeHeaderMenu();
         closeStageModal();
         closeRegistrationModal();
         closeDocumentPreview();
