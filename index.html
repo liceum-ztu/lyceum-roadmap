@@ -115,6 +115,7 @@
     body[data-theme="dark"] #top .bg-white{background:var(--surface)!important}
     body[data-theme="dark"] #top .text-slate-600{color:var(--text-muted)!important}
     body[data-theme="dark"] #mobileMenu{background:var(--surface)!important;border-color:var(--line)!important}
+    body[data-theme="dark"] .calendar-empty-cell{background:var(--surface-muted)!important;border-color:var(--line)!important}
 \n
     /* Focus the public landing page on the eight roadmap cards only. */
     body:not(.admin-mode):not(.calendar-open) #calendar{display:none!important}
@@ -210,7 +211,7 @@
     </section>    <!-- =================================================================== -->
     <!-- SECTION: APPLICANT CALENDAR (CALENDAR GRID + CHRONOLOGICAL LIST)    -->
     <!-- =================================================================== -->
-    <section id="calendar" class="hidden py-8 sm:py-10 bg-white border-y border-slate-200/80">
+    <section id="calendar" class="hidden py-8 sm:py-10">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
 
@@ -2400,7 +2401,7 @@
 
       let cellsHtml = '';
       for (let i = 0; i < startOffset; i++) {
-        cellsHtml += `<div class="h-14 sm:h-20 rounded-xl bg-slate-50/70 border border-slate-100"></div>`;
+        cellsHtml += `<div class="calendar-empty-cell h-14 sm:h-20 rounded-xl bg-slate-50/70 border border-slate-100"></div>`;
       }
 
       for (let day = 1; day <= daysInMonth; day++) {
