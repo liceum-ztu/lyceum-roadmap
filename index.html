@@ -1694,8 +1694,18 @@
       button.setAttribute('aria-expanded', String(willOpen));
     }
 
+    function ensurePublicPortalView() {
+      const adminView = document.getElementById('adminPanelView');
+      const pwaView = document.getElementById('pwaTrackerView');
+      if ((adminView && !adminView.classList.contains('hidden')) ||
+          (pwaView && !pwaView.classList.contains('hidden'))) {
+        switchAppMode('public');
+      }
+    }
+
     function showCalendarFromMenu() {
       closeHeaderMenu();
+      ensurePublicPortalView();
       document.body.classList.add('calendar-open');
       const calendar = document.getElementById('calendar');
       if (calendar) {
@@ -1707,6 +1717,7 @@
 
     function showRoadmapFromMenu() {
       closeHeaderMenu();
+      ensurePublicPortalView();
       document.body.classList.remove('calendar-open');
       document.getElementById('roadmap')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
