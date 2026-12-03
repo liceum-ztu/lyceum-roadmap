@@ -137,7 +137,15 @@
     .header-icon-btn[aria-pressed="true"]{color:#224D83;background:#EAF1FA;border-color:#B9CBE0}
     body[data-theme="dark"] .header-icon-btn[aria-pressed="true"]{color:#A9CCF8;background:#203957;border-color:#456486}
     .header-icon-btn:focus-visible{outline:3px solid #EE781C;outline-offset:2px}
-    #headerProgress{white-space:nowrap}
+    #headerProgress{white-space:nowrap;cursor:pointer}
+    #headerProgressPanel{color:var(--text-main)}
+    #headerProgressItems button{width:100%;display:flex;align-items:center;gap:8px;text-align:left;padding:8px;border-radius:9px;font-size:11px;font-weight:700;color:var(--text-main)}
+    #headerProgressItems button:hover{background:var(--surface-muted)}
+    body[data-theme="dark"] #headerProgress{background:var(--surface-muted)!important;border-color:var(--line)!important}
+    body[data-theme="dark"] #headerProgressPanel{background:var(--surface)!important;border-color:var(--line)!important}
+    body[data-theme="dark"] #headerProgressPanel p{color:var(--text-main)!important}
+    #btnModeAdmin img{width:100%;height:100%;object-fit:cover;border-radius:8px}
+    #btnModeAdmin.has-avatar{padding:2px;border:2px solid #4CAD3B;background:var(--surface)}
     @media(max-width:520px){
       header nav{min-height:60px;padding-left:10px;padding-right:10px;gap:6px}
       header nav>a img{width:42px;height:40px}
@@ -173,9 +181,15 @@
       <a href="./" class="flex items-center justify-center shrink-0" aria-label="Дорожня карта вступника — на головну сторінку" title="На головну">
         <img src="https://lyceum.ztu.edu.ua/wp-content/uploads/2024/10/resize-image-online.com_1729787755_cropped-cropped-i01-_g5iu4sm7.png" alt="Логотип Наукового ліцею Житомирської політехніки" class="h-10 sm:h-12 w-12 sm:w-14 object-contain shrink-0" />
       </a>
-      <div id="headerProgress" class="hidden items-center gap-1.5 rounded-lg bg-[#F4F7FB] border border-slate-200 px-2 py-1.5 shrink-0" aria-live="polite" title="Мій прогрес">
-        <span id="headerProgressLabel" class="text-[11px] sm:text-xs font-extrabold text-slate-700 whitespace-nowrap">0/8</span>
-        <span id="headerProgressPercent" class="text-[11px] sm:text-xs font-extrabold text-[#4CAD3B] whitespace-nowrap">0%</span>
+      <div id="headerProgressWrap" class="hidden relative shrink-0">
+        <button id="headerProgress" type="button" onclick="toggleHeaderProgressMenu()" class="items-center gap-1.5 rounded-lg bg-[#F4F7FB] border border-slate-200 px-2 py-1.5 hover:border-[#4CAD3B] transition" aria-expanded="false" aria-controls="headerProgressPanel" aria-label="Мій прогрес — змінити стан етапів" title="Мій прогрес — натисніть, щоб змінити стан етапів">
+          <span id="headerProgressLabel" class="text-[11px] sm:text-xs font-extrabold text-slate-700 whitespace-nowrap">0/8</span>
+          <span id="headerProgressPercent" class="text-[11px] sm:text-xs font-extrabold text-[#4CAD3B] whitespace-nowrap">0%</span>
+        </button>
+        <div id="headerProgressPanel" class="hidden absolute left-0 top-full mt-2 w-72 max-w-[calc(100vw-1rem)] rounded-2xl border border-slate-200 bg-white shadow-xl p-3 z-50">
+          <div class="flex items-center justify-between gap-2 mb-2"><p class="text-xs font-extrabold text-slate-800">Мій прогрес</p><button type="button" onclick="resetPersonalProgress()" class="text-[10px] font-bold text-slate-500 hover:text-[#EE781C]">Скинути</button></div>
+          <div id="headerProgressItems" class="space-y-1"></div>
+        </div>
       </div>
       <div class="flex items-center gap-1 sm:gap-2 shrink-0">
         <div id="publicViewToggle" class="inline-flex items-center gap-1 shrink-0" role="group" aria-label="Режим перегляду">
@@ -193,7 +207,7 @@
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
         </button>
         <div class="relative">
-          <button id="btnModeAdmin" type="button" onclick="handleHeaderAccountClick()" aria-controls="headerMenuPanel" aria-expanded="false" class="header-icon-btn" aria-label="Вхід" title="Профіль">
+          <button id="btnModeAdmin" type="button" onclick="handleHeaderAccountClick()" aria-controls="headerMenuPanel" aria-expanded="false" class="header-icon-btn overflow-hidden" aria-label="Вхід" title="Профіль">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
           </button>
           <div id="headerMenuPanel" class="hidden absolute right-0 top-full mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 bg-white shadow-xl p-2 z-50">
@@ -1685,6 +1699,21 @@
       document.getElementById('btnModeAdmin')?.setAttribute('aria-expanded', 'false');
     }
 
+    function toggleHeaderProgressMenu() {
+      if (!adminGoogleUser) return;
+      const panel = document.getElementById('headerProgressPanel');
+      const button = document.getElementById('headerProgress');
+      if (!panel || !button) return;
+      const opening = panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !opening);
+      button.setAttribute('aria-expanded', String(opening));
+    }
+
+    function closeHeaderProgressMenu() {
+      document.getElementById('headerProgressPanel')?.classList.add('hidden');
+      document.getElementById('headerProgress')?.setAttribute('aria-expanded', 'false');
+    }
+
     function toggleHeaderMenu() {
       const panel = document.getElementById('headerMenuPanel');
       const button = document.getElementById('btnModeAdmin');
@@ -1773,6 +1802,13 @@
         const accountLabel = !adminGoogleUser ? 'Вхід через Google' : (isAdminAuthorized ? 'Відкрити адмін-панель' : 'Обліковий запис');
         button.setAttribute('aria-label', accountLabel);
         button.setAttribute('title', !adminGoogleUser ? 'Вхід' : (isAdminAuthorized ? 'Адмін-панель' : 'Профіль'));
+        if (adminGoogleUser && adminGoogleUser.photoURL) {
+          button.innerHTML = '<img src="' + escapeHtml(adminGoogleUser.photoURL) + '" alt="" referrerpolicy="no-referrer">';
+          button.classList.add('has-avatar');
+        } else {
+          button.innerHTML = '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
+          button.classList.remove('has-avatar');
+        }
       }
       if (!items) return;
       if (!adminGoogleUser || isAdminAuthorized) {
@@ -1787,6 +1823,9 @@
       const panel = document.getElementById('headerMenuPanel');
       const button = document.getElementById('btnModeAdmin');
       if (panel && button && !panel.contains(event.target) && !button.contains(event.target)) closeHeaderMenu();
+      const progressPanel = document.getElementById('headerProgressPanel');
+      const progressButton = document.getElementById('headerProgress');
+      if (progressPanel && progressButton && !progressPanel.contains(event.target) && !progressButton.contains(event.target)) closeHeaderProgressMenu();
     });
 
     function toggleMobileMenu() {
@@ -1979,18 +2018,27 @@
       const canTrackProgress = !!adminGoogleUser;
       const doneCount = canTrackProgress ? publishedStages.filter(stage => userCompletedStages.includes(stage.id)).length : 0;
       const progressPercent = canTrackProgress && publishedStages.length ? Math.round(doneCount / publishedStages.length * 100) : 0;
+      const progressWrap = document.getElementById('headerProgressWrap');
       const headerProgress = document.getElementById('headerProgress');
+      if (progressWrap) progressWrap.classList.toggle('hidden', !canTrackProgress);
       if (headerProgress) {
-        headerProgress.classList.toggle('hidden', !canTrackProgress);
-        headerProgress.classList.toggle('inline-flex', canTrackProgress);
         document.getElementById('headerProgressLabel').textContent = `${doneCount}/${publishedStages.length}`;
         document.getElementById('headerProgressPercent').textContent = `${progressPercent}%`;
       }
+      const progressItems = document.getElementById('headerProgressItems');
+      if (progressItems) progressItems.innerHTML = publishedStages.map(stage => {
+        const checked = userCompletedStages.includes(stage.id);
+        return `<button type="button" onclick="event.stopPropagation(); toggleUserStageCompleted(${JSON.stringify(stage.id)})" aria-pressed="${checked}">
+          <span class="w-4 h-4 shrink-0 rounded border flex items-center justify-center ${checked ? 'bg-[#4CAD3B] border-[#4CAD3B] text-white' : 'border-slate-300'}">${checked ? '✓' : ''}</span>
+          <span class="min-w-0 flex-1">Етап ${stage.order}. ${escapeHtml(stage.title)}</span>
+          <span class="text-[10px] ${checked ? 'text-[#4CAD3B]' : 'text-slate-400'}">${checked ? 'Готово' : 'Не виконано'}</span>
+        </button>`;
+      }).join('');
       container.innerHTML = publishedStages.map((stage) => {
         const st = getStatusConfig(stage.status);
         const isCompleted = canTrackProgress && userCompletedStages.includes(stage.id);
         return `
-          <div onclick="openStageModal(${stage.id})" class="roadmap-card-connector relative bg-white rounded-2xl p-5 border ${isCompleted ? 'border-[#4CAD3B] bg-[#4CAD3B]/[0.035]' : 'border-slate-200'} shadow-sm hover:shadow-md hover:border-[#224D83]/40 transition-all duration-200 cursor-pointer flex flex-col justify-between group">
+          <div onclick="openStageModal(${stage.id})" class="roadmap-card-connector relative bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md hover:border-[#224D83]/40 transition-all duration-200 cursor-pointer flex flex-col justify-between group">
             <span class="hidden"></span>
 
             <div>
@@ -2020,18 +2068,8 @@
             <div class="pt-3 border-t border-slate-100 space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] font-semibold text-slate-500 truncate">${escapeHtml(stage.dateLabel || 'Інформація готується')}</span>
-                ${canTrackProgress ? `<span class="text-[11px] font-bold ${isCompleted ? 'text-[#4CAD3B]' : 'text-slate-400'}">${isCompleted ? 'Виконано' : 'Не виконано'}</span>` : ''}
+                <span class="stage-detail-link inline-flex items-center justify-center shrink-0 rounded-lg border border-[#224D83]/20 bg-[#224D83]/5 px-3 py-1.5 text-[11px] font-extrabold text-[#224D83] group-hover:border-[#EE781C]/40 group-hover:bg-[#EE781C]/10 group-hover:text-[#D96512] transition">Детальніше</span>
               </div>
-              ${canTrackProgress ? `
-                <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full bg-[#4CAD3B] transition-all duration-300" style="width:${isCompleted ? 100 : 0}%"></div></div>
-                <div class="flex items-center justify-between gap-2">
-                  <button type="button" onclick="event.stopPropagation(); toggleUserStageCompleted(${stage.id})" class="text-[11px] font-extrabold ${isCompleted ? 'text-[#4CAD3B]' : 'text-[#224D83]'} hover:text-[#EE781C] inline-flex items-center gap-1.5">
-                    <span class="w-4 h-4 rounded border flex items-center justify-center ${isCompleted ? 'bg-[#4CAD3B] border-[#4CAD3B] text-white' : 'border-slate-300'}">${isCompleted ? '✓' : ''}</span>
-                    ${isCompleted ? 'Позначено' : 'Позначити виконаним'}
-                  </button>
-                  <span class="stage-detail-link inline-flex items-center justify-center shrink-0 rounded-lg border border-[#224D83]/20 bg-[#224D83]/5 px-3 py-1.5 text-[11px] font-extrabold text-[#224D83] group-hover:border-[#EE781C]/40 group-hover:bg-[#EE781C]/10 group-hover:text-[#D96512] transition">Детальніше</span>
-                </div>
-              ` : `<div class="stage-detail-link inline-flex items-center justify-center self-start rounded-lg border border-[#224D83]/20 bg-[#224D83]/5 px-3 py-1.5 text-[11px] font-extrabold text-[#224D83] group-hover:border-[#EE781C]/40 group-hover:bg-[#EE781C]/10 group-hover:text-[#D96512] transition">Детальніше</div>`}
             </div>
           </div>
         `;
@@ -3775,6 +3813,8 @@
       closeInfoModal,
       toggleHeaderMenu,
       closeHeaderMenu,
+      toggleHeaderProgressMenu,
+      closeHeaderProgressMenu,
       showCalendarFromMenu,
       showRoadmapFromMenu,
       togglePublicView,
@@ -3843,6 +3883,7 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeHeaderMenu();
+        closeHeaderProgressMenu();
         closeInfoModal();
         closeStageModal();
         closeRegistrationModal();
