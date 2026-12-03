@@ -141,6 +141,11 @@
     body[data-theme="dark"] .roadmap-card-connector.is-user-completed{border-color:#39FF88!important;box-shadow:0 0 0 1px rgba(57,255,136,.55),0 0 14px rgba(57,255,136,.48),0 0 30px rgba(57,255,136,.24)!important}
     .modal-stage-progress{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.42);background:rgba(255,255,255,.12);color:white;border-radius:9px;padding:6px 9px;font-size:10px;font-weight:800;white-space:nowrap}
     .modal-stage-progress[aria-pressed="true"]{background:#D9FFE8;color:#126334;border-color:#8BFFB7;box-shadow:0 0 12px rgba(57,255,136,.35)}
+    #stageDetailModalCard{transition:box-shadow .25s ease,border-color .25s ease}
+    #stageDetailModalCard.is-stage-completed{border-color:#39D977!important;box-shadow:0 0 0 1px rgba(57,217,119,.22),0 0 16px rgba(57,217,119,.22),0 0 30px rgba(57,217,119,.12)!important}
+    #stageDetailModalCard.is-stage-overdue{border-color:#F07836!important;box-shadow:0 0 0 1px rgba(240,120,54,.3),0 0 16px rgba(240,120,54,.3),0 0 32px rgba(229,62,35,.2)!important}
+    body[data-theme="dark"] #stageDetailModalCard.is-stage-completed{box-shadow:0 0 0 1px rgba(57,217,119,.3),0 0 18px rgba(57,217,119,.3),0 0 34px rgba(57,217,119,.16)!important}
+    body[data-theme="dark"] #stageDetailModalCard.is-stage-overdue{box-shadow:0 0 0 1px rgba(240,120,54,.38),0 0 18px rgba(240,120,54,.36),0 0 36px rgba(229,62,35,.24)!important}
     .modal-stage-progress:focus-visible{outline:2px solid #fff;outline-offset:2px}
     @media(max-width:520px){.modal-stage-progress{padding:5px 7px;font-size:9px}}
     #headerProgress{white-space:nowrap;cursor:pointer}
@@ -601,7 +606,7 @@
 
   <!-- INFORMATION MODAL -->
   <div id="infoModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5" onclick="if(event.target===this) closeInfoModal()">
-    <div class="bg-white rounded-3xl w-full max-w-3xl h-[88dvh] max-h-[760px] min-h-0 flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+    <div id="stageDetailModalCard" class="bg-white rounded-3xl w-full max-w-3xl h-[88dvh] max-h-[760px] min-h-0 flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-[#224D83] text-white px-6 py-5 flex items-center justify-between gap-4 shrink-0">
         <div>
           <span class="text-xs font-bold uppercase tracking-wider text-white/75">Дорожня карта вступника 2027</span>
@@ -1861,16 +1866,46 @@
       renderPwaTrackerView();
     }
 
+    function getStageDeadline(stage) {
+      const parseDate = (value) => {
+        if (!value) return null;
+        const raw = String(value).trim();
+        let match = raw.match(/^(\\d{4})-(\\d{2})-(\\d{2})/);
+        if (match) return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 23, 59, 59);
+        match = raw.match(/(\\d{1,2})[.\\-/](\\d{1,2})[.\\-/](\\d{4})/);
+        if (match) return new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1]), 23, 59, 59);
+        const months = {'січня':0,'січень':0,'лютого':1,'лютий':1,'березня':2,'березень':2,'квітня':3,'квітень':3,'травня':4,'травень':4,'червня':5,'червень':5,'липня':6,'липень':6,'серпня':7,'серпень':7,'вересня':8,'вересень':8,'жовтня':9,'жовтень':9,'листопада':10,'листопад':10,'грудня':11,'грудень':11};
+        match = raw.toLocaleLowerCase('uk-UA').match(/(січня|січень|лютого|лютий|березня|березень|квітня|квітень|травня|травень|червня|червень|липня|липень|серпня|серпень|вересня|вересень|жовтня|жовтень|листопада|листопад|грудня|грудень)\\s+(\\d{4})/);
+        if (match) return new Date(Number(match[2]), months[match[1]], new Date(Number(match[2]), months[match[1]] + 1, 0).getDate(), 23, 59, 59);
+        return null;
+      };
+      const labelDate = parseDate(stage.dateLabel);
+      const eventDates = (portalData.calendarEvents || [])
+        .filter(ev => String(ev.stageId) === String(stage.id) && ev.pubStatus === 'published')
+        .map(ev => parseDate(ev.date))
+        .filter(date => date && !Number.isNaN(date.getTime()));
+      if (labelDate && !Number.isNaN(labelDate.getTime())) return labelDate;
+      return eventDates.length ? new Date(Math.max(...eventDates.map(date => date.getTime()))) : null;
+    }
+
     function renderModalStageProgress(stage) {
       const button = document.getElementById('modalStageProgressBtn');
-      if (!button) return;
+      const card = document.getElementById('stageDetailModalCard');
       const canTrack = !!adminGoogleUser;
       const completed = canTrack && userCompletedStages.includes(stage.id);
+      const deadline = getStageDeadline(stage);
+      const overdue = !!deadline && deadline.getTime() < Date.now();
+      if (card) {
+        card.classList.toggle('is-stage-completed', completed && !overdue);
+        card.classList.toggle('is-stage-overdue', completed && overdue);
+      }
+      if (!button) return;
       button.classList.toggle('hidden', !canTrack);
       button.setAttribute('aria-pressed', String(completed));
       document.getElementById('modalStageProgressIcon').textContent = completed ? '✓' : '○';
-      document.getElementById('modalStageProgressLabel').textContent = completed ? 'Виконано' : 'Позначити виконаним';
+      document.getElementById('modalStageProgressLabel').textContent = completed ? 'Виконано · натисніть, щоб скасувати' : 'Позначити виконаним';
       button.setAttribute('aria-label', completed ? 'Зняти позначку виконання етапу' : 'Позначити етап виконаним');
+      button.title = completed ? 'Натисніть, щоб змінити стан на «Не виконано»' : 'Позначити етап виконаним';
     }
 
     function toggleCurrentModalStageCompleted() {
