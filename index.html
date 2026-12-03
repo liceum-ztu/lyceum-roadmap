@@ -177,6 +177,9 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><g id="themeToggleIcon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></g></svg>
           <span class="hidden sm:inline">Тема</span>
         </button>
+        <button id="infoModalOpenBtn" type="button" onclick="openInfoModal()" aria-label="Інформація" title="Інформація" class="min-h-9 w-9 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[#224D83] transition inline-flex items-center justify-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+        </button>
         <div class="relative">
           <button id="btnModeAdmin" onclick="handleHeaderAccountClick()" aria-controls="headerMenuPanel" aria-expanded="false" class="min-h-9 px-2.5 sm:px-3 rounded-lg bg-[#224D83] hover:bg-[#193963] text-white text-[10px] sm:text-xs font-semibold shadow-sm transition whitespace-nowrap" aria-label="Вхід">Вхід</button>
           <div id="headerMenuPanel" class="hidden absolute right-0 top-full mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 bg-white shadow-xl p-2 z-50">
@@ -410,57 +413,7 @@
     <!-- =================================================================== -->
     <!-- FOOTER                                                              -->
     <!-- =================================================================== -->
-    <footer class="bg-[#193963] text-white pt-12 pb-8">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 pb-8 border-b border-white/15">
-          <div class="lg:col-span-2 space-y-3">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-white p-1.5 flex items-center justify-center">
-                <svg viewBox="0 0 48 48" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <ellipse cx="24" cy="24" rx="18" ry="7.5" transform="rotate(-30 24 24)" stroke="#224D83" stroke-width="2.5"/>
-                  <ellipse cx="24" cy="24" rx="18" ry="7.5" transform="rotate(30 24 24)" stroke="#4CAD3B" stroke-width="2.5"/>
-                  <ellipse cx="24" cy="24" rx="18" ry="7.5" transform="rotate(90 24 24)" stroke="#EE781C" stroke-width="2.5"/>
-                  <circle cx="24" cy="24" r="4" fill="#E53E23"/>
-                </svg>
-              </div>
-              <div>
-                <p class="font-extrabold text-base">ВП «Науковий ліцей»</p>
-                <p class="text-xs text-white/75">Державного університету «Житомирська політехніка»</p>
-              </div>
-            </div>
-            <p class="text-xs sm:text-sm text-white/80 leading-relaxed max-w-md">
-              Інтерактивна дорожня карта вступника 2027 року — офіційний цифровий супровід для майбутніх ліцеїстів та їхніх батьків.
-            </p>
-          </div>
-
-          <div>
-            <h3 class="text-sm font-bold uppercase tracking-wider text-white/90 mb-3">Навігація</h3>
-            <ul class="space-y-2 text-xs sm:text-sm text-white/75">
-              <li><a href="#roadmap" class="hover:text-white transition">8 етапів дорожньої карти</a></li>
-              <li><a href="#calendar" class="hover:text-white transition">Календар вступника 2027</a></li>
-              <li><a href="#profiles" class="hover:text-white transition">Профілі навчання</a></li>
-              <li><a href="#documents" class="hover:text-white transition">Каталог документів</a></li>
-              <li><a href="#faq" class="hover:text-white transition">Поширені запитання</a></li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 class="text-sm font-bold uppercase tracking-wider text-white/90 mb-3">Офіційні ресурси</h3>
-            <ul class="space-y-2 text-xs sm:text-sm text-white/75">
-              <li><a href="https://lyceum.ztu.edu.ua/" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Сайт Наукового ліцею ↗</a></li>
-              <li><a href="https://ztu.edu.ua/" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Сайт ДУ «Житомирська політехніка» ↗</a></li>
-              <li><button onclick="openRegistrationModal()" class="hover:text-[#EE781C] text-left transition font-semibold text-white">Форма реєстрації вступника</button></li>
-              <li><button onclick="switchAppMode('admin')" class="hover:text-white text-left transition text-white/60">Вхід для адміністратора</button></li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/65">
-          <p>© 2026–2027 ВП «Науковий ліцей» Державного університету «Житомирська політехніка». Усі права захищено.</p>
-          <p>Розроблено відповідно до корпоративного стандарту ДУ «Житомирська політехніка»</p>
-        </div>
-      </div>
-    </footer>
+ter>
   </main>
 
   <!-- ===================================================================== -->
@@ -637,6 +590,70 @@
       </div>
     </div>
   </section>
+
+  <!-- INFORMATION MODAL -->
+  <div id="infoModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5" onclick="if(event.target===this) closeInfoModal()">
+    <div class="bg-white rounded-3xl w-full max-w-3xl h-[88dvh] max-h-[760px] min-h-0 flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-[#224D83] text-white px-6 py-5 flex items-center justify-between gap-4 shrink-0">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-white/75">Дорожня карта вступника 2027</span>
+          <h3 class="text-lg sm:text-xl font-extrabold mt-1">Інформація</h3>
+        </div>
+        <button onclick="closeInfoModal()" aria-label="Закрити вікно" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center transition">✕</button>
+      </div>
+      <div class="flex-1 min-h-0 overflow-y-auto bg-[#F4F7FB]">
+        <div class="bg-[#193963] text-white py-8 sm:py-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 pb-8 border-b border-white/15">
+          <div class="lg:col-span-2 space-y-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-white p-1.5 flex items-center justify-center">
+                <svg viewBox="0 0 48 48" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <ellipse cx="24" cy="24" rx="18" ry="7.5" transform="rotate(-30 24 24)" stroke="#224D83" stroke-width="2.5"/>
+                  <ellipse cx="24" cy="24" rx="18" ry="7.5" transform="rotate(30 24 24)" stroke="#4CAD3B" stroke-width="2.5"/>
+                  <ellipse cx="24" cy="24" rx="18" ry="7.5" transform="rotate(90 24 24)" stroke="#EE781C" stroke-width="2.5"/>
+                  <circle cx="24" cy="24" r="4" fill="#E53E23"/>
+                </svg>
+              </div>
+              <div>
+                <p class="font-extrabold text-base">ВП «Науковий ліцей»</p>
+                <p class="text-xs text-white/75">Державного університету «Житомирська політехніка»</p>
+              </div>
+            </div>
+            <p class="text-xs sm:text-sm text-white/80 leading-relaxed max-w-md">
+              Інтерактивна дорожня карта вступника 2027 року — офіційний цифровий супровід для майбутніх ліцеїстів та їхніх батьків.
+            </p>
+          </div>
+           <div>
+            <h3 class="text-sm font-bold uppercase tracking-wider text-white/90 mb-3">Навігація</h3>
+            <ul class="space-y-2 text-xs sm:text-sm text-white/75">
+              <li><a href="#roadmap" class="hover:text-white transition">8 етапів дорожньої карти</a></li>
+              <li><a href="#calendar" class="hover:text-white transition">Календар вступника 2027</a></li>
+              <li><a href="#profiles" class="hover:text-white transition">Профілі навчання</a></li>
+              <li><a href="#documents" class="hover:text-white transition">Каталог документів</a></li>
+              <li><a href="#faq" class="hover:text-white transition">Поширені запитання</a></li>
+            </ul>
+          </div>
+           <div>
+            <h3 class="text-sm font-bold uppercase tracking-wider text-white/90 mb-3">Офіційні ресурси</h3>
+            <ul class="space-y-2 text-xs sm:text-sm text-white/75">
+              <li><a href="https://lyceum.ztu.edu.ua/" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Сайт Наукового ліцею ↗</a></li>
+              <li><a href="https://ztu.edu.ua/" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Сайт ДУ «Житомирська політехніка» ↗</a></li>
+              <li><button onclick="openRegistrationModal()" class="hover:text-[#EE781C] text-left transition font-semibold text-white">Форма реєстрації вступника</button></li>
+              <li><button onclick="switchAppMode('admin')" class="hover:text-white text-left transition text-white/60">Вхід для адміністратора</button></li>
+            </ul>
+          </div>
+        </div>
+         <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/65">
+          <p>© 2026–2027 ВП «Науковий ліцей» Державного університету «Житомирська політехніка». Усі права захищено.</p>
+          <p>Розроблено відповідно до корпоративного стандарту ДУ «Житомирська політехніка»</p>
+        </div>
+      </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- ===================================================================== -->
   <!-- MODAL 1: STAGE DETAILED INFORMATION MODAL                             -->
@@ -2099,6 +2116,17 @@
       if (target) {
         openStageModal(target.id);
       }
+    }
+
+    function openInfoModal() {
+      closeHeaderMenu();
+      document.getElementById('infoModal')?.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closeInfoModal() {
+      document.getElementById('infoModal')?.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
     }
 
     function closeStageModal() {
