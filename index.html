@@ -1231,17 +1231,16 @@
         }
         renderAdminWorkspace();
       } else {
-        gate.classList.remove('hidden');
         dashboard.classList.add('hidden');
-        const errBox = document.getElementById('adminAuthErrorBox');
-        if (errBox) {
-          if (adminGoogleUser && !isAdminAuthorized) {
-            errBox.textContent = 'Цей обліковий запис Google не має прав адміністратора. Зверніться до відповідальної особи ліцею.';
-            errBox.classList.remove('hidden');
-          } else {
-            errBox.classList.add('hidden');
-          }
+        if (adminGoogleUser && !isAdminAuthorized) {
+          gate.classList.add('hidden');
+          switchAppMode('public');
+          showToast('Вхід виконано. Тепер можна відмічати прогрес. Адмін-панель доступна лише адміністраторам.', 'success');
+          return;
         }
+        gate.classList.remove('hidden');
+        const errBox = document.getElementById('adminAuthErrorBox');
+        if (errBox) errBox.classList.add('hidden');
       }
     }
 
