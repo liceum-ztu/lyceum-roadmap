@@ -100,7 +100,7 @@
     body[data-theme="dark"] [class~="border-slate-200"],body[data-theme="dark"] [class~="border-slate-300"],body[data-theme="dark"] [class~="border-slate-100"]{border-color:var(--line)!important}
     body[data-theme="dark"] input,body[data-theme="dark"] select,body[data-theme="dark"] textarea{background:#101D30!important;color:var(--text-main)!important;border-color:var(--line)!important}
     body[data-theme="dark"] .shadow-sm,body[data-theme="dark"] .shadow-md,body[data-theme="dark"] .shadow-lg,body[data-theme="dark"] .shadow-xl{box-shadow:0 8px 28px rgba(0,0,0,.22)!important}
-    #themeToggleBtn:focus-visible,#btnModeAdmin:focus-visible{outline:3px solid #EE781C;outline-offset:2px}
+    #themeToggleBtn:focus-visible,#btnModeAdmin:focus-visible,#stagesViewBtn:focus-visible,#calendarViewBtn:focus-visible{outline:3px solid #EE781C;outline-offset:2px}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
     /* Refined minimal UI surfaces and theme support */
@@ -128,6 +128,26 @@
     body[data-theme="dark"] #themeToggleBtn{background:var(--surface)!important;color:var(--text-main)!important;border-color:var(--line)!important}
     @media(max-width:420px){header nav{min-height:62px}header nav>a img{max-width:155px;height:40px}#themeToggleBtn,#btnModeAdmin{padding-left:10px;padding-right:10px}}
 
+    #publicViewSwitchThumb.translate-x-5{transform:translateX(20px)}
+    @media(max-width:420px){
+      header nav{min-height:62px;gap:5px}
+      header nav>a img{max-width:155px;height:40px}
+      #publicViewToggle{gap:3px}
+      #stagesViewBtn,#calendarViewBtn{font-size:10px}
+      #themeToggleBtn,#btnModeAdmin{padding-left:8px;padding-right:8px}
+    }
+    @media(max-width:360px){
+      header nav{padding-left:8px;padding-right:8px;gap:3px}
+      header nav>a img{width:46px;height:34px;max-width:46px}
+      header nav>a span{font-size:8px}
+      #publicViewToggle{gap:2px}
+      #publicViewSwitch{width:30px;height:18px}
+      #publicViewSwitchThumb{width:14px;height:14px}
+      #publicViewSwitchThumb.translate-x-5{transform:translateX(12px)}
+      #stagesViewBtn,#calendarViewBtn{font-size:9px}
+      #themeToggleBtn,#btnModeAdmin{padding-left:6px;padding-right:6px}
+    }
+
   </style>
 </head>
 <body data-public-view="stages" class="antialiased selection:bg-[#224D83] selection:text-white">
@@ -145,21 +165,24 @@
           <span class="block text-[9px] sm:text-xs font-semibold text-slate-600">вступника · 2027</span>
         </span>
       </a>
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <div class="relative">
-          <button id="headerMenuBtn" onclick="toggleHeaderMenu()" aria-expanded="false" aria-controls="headerMenuPanel" class="min-h-9 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition inline-flex items-center gap-2">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
-            Меню
+      <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+        <div id="publicViewToggle" class="inline-flex items-center gap-1 sm:gap-1.5 shrink-0" role="group" aria-label="Режим перегляду">
+          <button id="stagesViewBtn" type="button" onclick="showRoadmapFromMenu()" aria-pressed="true" class="text-[10px] sm:text-xs font-bold text-[#224D83] whitespace-nowrap px-0.5">Етапи</button>
+          <button id="publicViewSwitch" type="button" role="switch" aria-label="Перемкнути між етапами та календарем" aria-checked="false" onclick="togglePublicView()" class="relative w-9 sm:w-10 h-5 sm:h-6 rounded-full bg-[#224D83] transition-colors duration-200 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE781C] focus-visible:ring-offset-2">
+            <span id="publicViewSwitchThumb" class="absolute left-0.5 top-0.5 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white shadow-sm transition-transform duration-200"></span>
           </button>
+          <button id="calendarViewBtn" type="button" onclick="showCalendarFromMenu()" aria-pressed="false" class="text-[10px] sm:text-xs font-semibold text-slate-500 whitespace-nowrap px-0.5">Календар</button>
+        </div>
+        <button id="themeToggleBtn" onclick="toggleTheme()" class="min-h-9 w-9 sm:w-auto px-2 sm:px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition inline-flex items-center justify-center gap-2" aria-label="Змінити тему" title="Змінити тему">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><g id="themeToggleIcon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></g></svg>
+          <span class="hidden sm:inline">Тема</span>
+        </button>
+        <div class="relative">
+          <button id="btnModeAdmin" onclick="handleHeaderAccountClick()" aria-controls="headerMenuPanel" aria-expanded="false" class="min-h-9 px-2.5 sm:px-3 rounded-lg bg-[#224D83] hover:bg-[#193963] text-white text-[10px] sm:text-xs font-semibold shadow-sm transition whitespace-nowrap" aria-label="Вхід">Вхід</button>
           <div id="headerMenuPanel" class="hidden absolute right-0 top-full mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 bg-white shadow-xl p-2 z-50">
             <div id="headerMenuItems" class="space-y-1"></div>
           </div>
         </div>
-        <button id="themeToggleBtn" onclick="toggleTheme()" class="min-h-9 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition inline-flex items-center gap-2" aria-label="Змінити тему" title="Змінити тему">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><g id="themeToggleIcon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></g></svg>
-          <span class="hidden sm:inline">Тема</span>
-        </button>
-        <button id="btnModeAdmin" onclick="handleHeaderAccountClick()" class="min-h-9 px-3 rounded-lg bg-[#224D83] hover:bg-[#193963] text-white text-xs font-semibold shadow-sm transition" aria-label="Вхід">Вхід</button>
       </div>
     </nav>
   </header>
@@ -1680,15 +1703,13 @@
     }
 
     function closeHeaderMenu() {
-      const panel = document.getElementById('headerMenuPanel');
-      const button = document.getElementById('headerMenuBtn');
-      panel?.classList.add('hidden');
-      button?.setAttribute('aria-expanded', 'false');
+      document.getElementById('headerMenuPanel')?.classList.add('hidden');
+      document.getElementById('btnModeAdmin')?.setAttribute('aria-expanded', 'false');
     }
 
     function toggleHeaderMenu() {
       const panel = document.getElementById('headerMenuPanel');
-      const button = document.getElementById('headerMenuBtn');
+      const button = document.getElementById('btnModeAdmin');
       if (!panel || !button) return;
       const willOpen = panel.classList.contains('hidden');
       panel.classList.toggle('hidden', !willOpen);
@@ -1714,6 +1735,7 @@
       document.body.classList.toggle('calendar-open', showCalendar);
       document.body.dataset.publicView = showCalendar ? 'calendar' : 'stages';
 
+      updatePublicViewToggleState();
       renderHeaderMenuState();
 
       const activeSection = showCalendar ? calendar : roadmap;
@@ -1736,6 +1758,36 @@
       setPublicSection('stages');
     }
 
+    function togglePublicView() {
+      const nextView = document.body.dataset.publicView === 'calendar' ? 'stages' : 'calendar';
+      if (nextView === 'calendar') showCalendarFromMenu();
+      else showRoadmapFromMenu();
+    }
+
+    function updatePublicViewToggleState() {
+      const selectedView = document.body.dataset.publicView || 'stages';
+      const isCalendar = selectedView === 'calendar';
+      const stagesButton = document.getElementById('stagesViewBtn');
+      const calendarButton = document.getElementById('calendarViewBtn');
+      const switchButton = document.getElementById('publicViewSwitch');
+      const thumb = document.getElementById('publicViewSwitchThumb');
+
+      if (stagesButton) {
+        stagesButton.setAttribute('aria-pressed', String(!isCalendar));
+        stagesButton.className = 'text-[10px] sm:text-xs whitespace-nowrap px-0.5 ' + (isCalendar ? 'font-semibold text-slate-500' : 'font-extrabold text-[#224D83]');
+      }
+      if (calendarButton) {
+        calendarButton.setAttribute('aria-pressed', String(isCalendar));
+        calendarButton.className = 'text-[10px] sm:text-xs whitespace-nowrap px-0.5 ' + (isCalendar ? 'font-extrabold text-[#224D83]' : 'font-semibold text-slate-500');
+      }
+      if (switchButton) {
+        switchButton.setAttribute('aria-checked', String(isCalendar));
+        switchButton.classList.toggle('bg-[#EE781C]', isCalendar);
+        switchButton.classList.toggle('bg-[#224D83]', !isCalendar);
+      }
+      thumb?.classList.toggle('translate-x-5', isCalendar);
+    }
+
     function handleHeaderAccountClick() {
       if (!adminGoogleUser) {
         closeHeaderMenu();
@@ -1749,39 +1801,25 @@
       }
       toggleHeaderMenu();
     }
-
     function renderHeaderMenuState() {
       const button = document.getElementById('btnModeAdmin');
       const items = document.getElementById('headerMenuItems');
       if (button) {
         button.textContent = !adminGoogleUser ? 'Вхід' : (isAdminAuthorized ? 'Адмін-панель' : 'Профіль');
-        button.setAttribute('aria-label', !adminGoogleUser ? 'Вхід через Google' : (isAdminAuthorized ? 'Відкрити адмін-панель' : 'Параметри облікового запису'));
+        button.setAttribute('aria-label', !adminGoogleUser ? 'Вхід через Google' : (isAdminAuthorized ? 'Відкрити адмін-панель' : 'Обліковий запис'));
       }
       if (!items) return;
-      let accountItem = '';
-      if (adminGoogleUser) {
-        accountItem = '<div class="px-3 py-2 mb-1 rounded-xl bg-slate-50"><p class="text-xs font-bold text-slate-800">' +
-          (isAdminAuthorized ? 'Адміністратор' : 'Ви увійшли') +
-          '</p><p class="text-[11px] text-slate-500 break-all">' + escapeHtml(adminGoogleUser.email || '') + '</p></div>';
-        if (isAdminAuthorized) accountItem += '<button onclick="switchAppMode(\'admin\'); closeHeaderMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-[#224D83] hover:bg-slate-50">Адмін-панель</button>';
-        accountItem += '<button onclick="handleAdminLogout(); closeHeaderMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50">Вийти з облікового запису</button>';
+      if (!adminGoogleUser || isAdminAuthorized) {
+        items.innerHTML = '';
+        return;
       }
-      const selectedView = document.body.dataset.publicView || 'stages';
-      const stagesClass = selectedView === 'stages'
-        ? 'w-full text-left px-3 py-2.5 rounded-xl text-sm font-bold text-[#224D83] bg-blue-50'
-        : 'w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50';
-      const calendarClass = selectedView === 'calendar'
-        ? 'w-full text-left px-3 py-2.5 rounded-xl text-sm font-bold text-[#224D83] bg-blue-50'
-        : 'w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50';
-      items.innerHTML = '<button onclick="showRoadmapFromMenu()" aria-current="' + (selectedView === 'stages' ? 'page' : 'false') + '" class="' + stagesClass + '">Етапи</button>' +
-        '<button onclick="showCalendarFromMenu()" aria-current="' + (selectedView === 'calendar' ? 'page' : 'false') + '" class="' + calendarClass + '">Календар</button>' +
-        accountItem +
-        (!adminGoogleUser ? '<p class="px-3 pt-2 text-[11px] text-slate-400">Вхід потрібен лише для особистих відміток прогресу.</p>' : '');
+      items.innerHTML = '<div class="px-3 py-2 rounded-xl bg-slate-50"><p class="text-xs font-bold text-slate-800">Ви увійшли</p>' +
+        '<p class="text-[11px] text-slate-500 break-all">' + escapeHtml(adminGoogleUser.email || '') + '</p></div>' +
+        '<button onclick="handleAdminLogout(); closeHeaderMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50">Вийти з облікового запису</button>';
     }
-
     document.addEventListener('click', (event) => {
       const panel = document.getElementById('headerMenuPanel');
-      const button = document.getElementById('headerMenuBtn');
+      const button = document.getElementById('btnModeAdmin');
       if (panel && button && !panel.contains(event.target) && !button.contains(event.target)) closeHeaderMenu();
     });
 
@@ -3737,6 +3775,8 @@
       closeHeaderMenu,
       showCalendarFromMenu,
       showRoadmapFromMenu,
+      togglePublicView,
+      updatePublicViewToggleState,
       handleHeaderAccountClick,
       handleAdminLogout,
       switchAppMode,
@@ -3813,6 +3853,7 @@
       try { savedTheme = localStorage.getItem('ztu_roadmap_theme'); } catch (e) {}
       applyTheme(savedTheme || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
       setupPwaManifest();
+      updatePublicViewToggleState();
       renderHeaderMenuState();
       renderAllPublicSections();
       renderPwaTrackerView();
