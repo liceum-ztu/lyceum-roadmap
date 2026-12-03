@@ -1647,6 +1647,7 @@
     }
 
     function resetPersonalProgress() {
+      if (!adminGoogleUser) return;
       userCompletedStages = [];
       saveUserProgress();
       renderPwaTrackerView();
@@ -1654,6 +1655,10 @@
     }
 
     function renderPwaTrackerView() {
+      if (!adminGoogleUser) {
+        document.getElementById('pwaTrackerView')?.classList.add('hidden');
+        return;
+      }
       const stages = portalData.stages.filter(s => s.published).sort((a, b) => a.order - b.order);
       const total = stages.length || 8;
       const doneCount = stages.filter(s => userCompletedStages.includes(s.id)).length;
