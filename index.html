@@ -124,6 +124,9 @@
     body:not(.admin-mode) #contacts{display:none!important}
     body[data-theme="dark"] #roadmap .roadmap-card-connector{background:var(--surface)!important;border-color:var(--line)!important}
     body[data-theme="dark"] #roadmap .roadmap-card-connector h3{color:#A9CCF8!important}
+
+    body[data-theme="dark"] .stage-detail-link{background:#DCEBFA!important;color:#193963!important;border-color:#A9CCF8!important}
+    body[data-theme="dark"] .group:hover .stage-detail-link{background:#FDE6D5!important;color:#9A3412!important;border-color:#EE781C!important}
     #roadmap .roadmap-card-connector{min-height:190px}
     body[data-theme="dark"] header{background:rgba(17,31,51,.96)!important;border-color:var(--line)!important}
     body[data-theme="dark"] #themeToggleBtn{background:var(--surface)!important;color:var(--text-main)!important;border-color:var(--line)!important}
@@ -2026,9 +2029,9 @@
                     <span class="w-4 h-4 rounded border flex items-center justify-center ${isCompleted ? 'bg-[#4CAD3B] border-[#4CAD3B] text-white' : 'border-slate-300'}">${isCompleted ? '✓' : ''}</span>
                     ${isCompleted ? 'Позначено' : 'Позначити виконаним'}
                   </button>
-                  <span class="inline-flex items-center justify-center shrink-0 rounded-lg border border-[#224D83]/20 bg-[#224D83]/5 px-3 py-1.5 text-[11px] font-extrabold text-[#224D83] group-hover:border-[#EE781C]/40 group-hover:bg-[#EE781C]/10 group-hover:text-[#D96512] transition">Детальніше</span>
+                  <span class="stage-detail-link inline-flex items-center justify-center shrink-0 rounded-lg border border-[#224D83]/20 bg-[#224D83]/5 px-3 py-1.5 text-[11px] font-extrabold text-[#224D83] group-hover:border-[#EE781C]/40 group-hover:bg-[#EE781C]/10 group-hover:text-[#D96512] transition">Детальніше</span>
                 </div>
-              ` : `<div class="inline-flex items-center justify-center self-start rounded-lg border border-[#224D83]/20 bg-[#224D83]/5 px-3 py-1.5 text-[11px] font-extrabold text-[#224D83] group-hover:border-[#EE781C]/40 group-hover:bg-[#EE781C]/10 group-hover:text-[#D96512] transition">Детальніше</div>`}
+              ` : `<div class="stage-detail-link inline-flex items-center justify-center self-start rounded-lg border border-[#224D83]/20 bg-[#224D83]/5 px-3 py-1.5 text-[11px] font-extrabold text-[#224D83] group-hover:border-[#EE781C]/40 group-hover:bg-[#EE781C]/10 group-hover:text-[#D96512] transition">Детальніше</div>`}
             </div>
           </div>
         `;
