@@ -202,28 +202,12 @@
     <!-- =================================================================== -->
     <section id="calendar" class="hidden py-8 sm:py-10 bg-white border-y border-slate-200/80">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
-          <div>
-            <span class="text-xs font-bold uppercase tracking-widest text-[#EE781C]">Терміни та дедлайни 2027</span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#224D83] mt-1">
-              Календар вступника
-            </h2>
-            <p class="text-sm sm:text-base text-slate-600 mt-1.5 max-w-2xl">
-              Відображаються лише офіційно підтверджені події вступної кампанії 2027 року. Події без затвердженої дати не відображаються як заплановані.
-            </p>
-          </div>
-
-          <!-- View Switcher: Calendar Grid vs Chronological List -->
-          <div class="inline-flex bg-[#F4F7FB] p-1.5 rounded-2xl border border-slate-200 self-start">
-            <button id="btnCalGrid" onclick="setCalendarView('grid')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-[#224D83] text-white shadow-sm flex items-center gap-2">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-              Календарний вигляд
-            </button>
-            <button id="btnCalList" onclick="setCalendarView('list')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-700 hover:text-[#224D83] flex items-center gap-2">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
-              Хронологічний список
-            </button>
-          </div>
+        <div class="mb-8">
+          <span class="text-xs font-bold uppercase tracking-widest text-[#EE781C]">Терміни та дедлайни 2027</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[#224D83] mt-1">Календар вступника</h2>
+          <p class="text-sm sm:text-base text-slate-600 mt-1.5 max-w-2xl">
+            Відображаються лише офіційно підтверджені події вступної кампанії 2027 року. Події без затвердженої дати не відображаються як заплановані.
+          </p>
         </div>
 
         <!-- Calendar Content Wrapper -->
@@ -2318,15 +2302,6 @@
 
     function setCalendarView(view) {
       currentCalendarView = view;
-      const btnGrid = document.getElementById('btnCalGrid');
-      const btnList = document.getElementById('btnCalList');
-      if (view === 'grid') {
-        btnGrid.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-[#224D83] text-white shadow-sm flex items-center gap-2';
-        btnList.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-700 hover:text-[#224D83] flex items-center gap-2';
-      } else {
-        btnList.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-[#224D83] text-white shadow-sm flex items-center gap-2';
-        btnGrid.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-700 hover:text-[#224D83] flex items-center gap-2';
-      }
       renderCalendar();
     }
 
@@ -2341,6 +2316,17 @@
         .filter(ev => (ev.pubStatus === 'published' || ev.published === true) && ev.date && ev.date.trim() !== '')
         .sort((a, b) => a.date.localeCompare(b.date));
 
+      const viewSwitcher = `
+        <div class="bg-[#F4F7FB] p-1.5 rounded-2xl border border-slate-200 space-y-1.5">
+          <button id="btnCalGrid" onclick="setCalendarView('grid')" class="w-full px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${currentCalendarView === 'grid' ? 'bg-[#224D83] text-white shadow-sm' : 'text-slate-700 hover:text-[#224D83]'} flex items-center justify-center gap-2">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            Календарний вигляд
+          </button>
+          <button id="btnCalList" onclick="setCalendarView('list')" class="w-full px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${currentCalendarView === 'list' ? 'bg-[#224D83] text-white shadow-sm' : 'text-slate-700 hover:text-[#224D83]'} flex items-center justify-center gap-2">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+            Хронологічний список
+          </button>
+        </div>`;
       if (currentCalendarView === 'list') {
         if (confirmedEvents.length === 0) {
           container.innerHTML = `
@@ -2353,7 +2339,8 @@
         }
 
         container.innerHTML = `
-          <div class="space-y-4">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-8 space-y-4">
             ${confirmedEvents.map(ev => {
               const stage = portalData.stages.find(s => s.id === Number(ev.stageId));
               const formattedDate = formatDateUk(ev.date);
@@ -2383,6 +2370,7 @@
               <span class="w-2.5 h-2.5 rounded-full bg-[#EE781C] shrink-0"></span>
               <span>Дати початку реєстрації, проведення вступних випробувань та оприлюднення результатів 2027 року мають статус <strong>«Інформація готується»</strong> і будуть додані після офіційного затвердження.</span>
             </div>
+            <aside class="lg:col-span-4">${viewSwitcher}</aside>
           </div>
         `;
         return;
@@ -2423,6 +2411,11 @@
         cellsHtml += `<div class="h-14 sm:h-20 rounded-xl bg-slate-50/70 border border-slate-100"></div>`;
       }
 
+      while (startOffset + daysInMonth < 42) {
+        cellsHtml += `<div class="h-14 sm:h-20 rounded-xl bg-slate-50/70 border border-slate-100"></div>`;
+        startOffset++;
+      }
+
       container.innerHTML = `
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div class="lg:col-span-8 bg-[#F4F7FB] p-4 sm:p-6 rounded-3xl border border-slate-200">
@@ -2442,6 +2435,7 @@
           </div>
 
           <div class="lg:col-span-4 space-y-4">
+            ${viewSwitcher}
             <div class="bg-[#F4F7FB] p-5 rounded-3xl border border-slate-200">
               <h4 class="font-extrabold text-[#224D83] text-base mb-3">Підтверджені події (${monthNamesUk[month]})</h4>
               ${monthEvents.length > 0 ? monthEvents.map(ev => `
