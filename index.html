@@ -1738,7 +1738,7 @@
         accountItem = '<div class="px-3 py-2 mb-1 rounded-xl bg-slate-50"><p class="text-xs font-bold text-slate-800">' +
           (isAdminAuthorized ? 'Адміністратор' : 'Ви увійшли') +
           '</p><p class="text-[11px] text-slate-500 break-all">' + escapeHtml(adminGoogleUser.email || '') + '</p></div>';
-        if (isAdminAuthorized) accountItem += '<button onclick="switchAppMode(\\'admin\\'); closeHeaderMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-[#224D83] hover:bg-slate-50">Адмін-панель</button>';
+        if (isAdminAuthorized) accountItem += '<button onclick="switchAppMode(\'admin\'); closeHeaderMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-[#224D83] hover:bg-slate-50">Адмін-панель</button>';
         accountItem += '<button onclick="handleAdminLogout(); closeHeaderMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50">Вийти з облікового запису</button>';
       }
       items.innerHTML = '<button onclick="showRoadmapFromMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50">Головна · 8 етапів</button>' +
