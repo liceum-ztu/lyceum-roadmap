@@ -128,7 +128,13 @@
     body[data-theme="dark"] #themeToggleBtn{background:var(--surface)!important;color:var(--text-main)!important;border-color:var(--line)!important}
     @media(max-width:420px){header nav{min-height:62px}header nav>a img{max-width:155px;height:40px}#themeToggleBtn,#btnModeAdmin{padding-left:10px;padding-right:10px}}
 
-    #publicViewSwitchThumb.translate-x-5{transform:translateX(20px)}
+    @media(max-width:520px){
+      #headerProgress{padding:5px 6px;gap:4px}
+      #headerProgressLabel{font-size:9px;white-space:normal;line-height:1.1;max-width:76px}
+      #headerProgressPercent{font-size:9px}
+    }
+    @media(max-width:360px){#headerProgressLabel{max-width:58px;font-size:8px}}
+        #publicViewSwitchThumb.translate-x-5{transform:translateX(20px)}
     @media(max-width:420px){
       header nav{min-height:62px;gap:5px}
       header nav>a img{max-width:155px;height:40px}
@@ -165,6 +171,10 @@
           <span class="block text-[9px] sm:text-xs font-semibold text-slate-600">вступника · 2027</span>
         </span>
       </a>
+      <div id="headerProgress" class="hidden items-center gap-2 rounded-xl bg-[#F4F7FB] border border-slate-200 px-2.5 py-1.5 min-w-0" aria-live="polite">
+        <span id="headerProgressLabel" class="text-[10px] sm:text-xs font-bold text-slate-600 whitespace-nowrap">Мій прогрес: 0 із 8 етапів</span>
+        <span id="headerProgressPercent" class="text-[10px] sm:text-xs font-extrabold text-[#4CAD3B]">0%</span>
+      </div>
       <div class="flex items-center gap-1 sm:gap-2 shrink-0">
         <div id="publicViewToggle" class="inline-flex items-center gap-1 sm:gap-1.5 shrink-0" role="group" aria-label="Режим перегляду">
           <button id="stagesViewBtn" type="button" onclick="showRoadmapFromMenu()" aria-pressed="true" class="text-[10px] sm:text-xs font-bold text-[#224D83] whitespace-nowrap px-0.5">Етапи</button>
@@ -202,13 +212,7 @@
     <!-- =================================================================== -->
     <section id="calendar" class="hidden py-8 sm:py-10 bg-white border-y border-slate-200/80">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="mb-8">
-          <span class="text-xs font-bold uppercase tracking-widest text-[#EE781C]">Терміни та дедлайни 2027</span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-[#224D83] mt-1">Календар вступника</h2>
-          <p class="text-sm sm:text-base text-slate-600 mt-1.5 max-w-2xl">
-            Відображаються лише офіційно підтверджені події вступної кампанії 2027 року. Події без затвердженої дати не відображаються як заплановані.
-          </p>
-        </div>
+
 
         <!-- Calendar Content Wrapper -->
         <div id="calendarViewContainer">
@@ -1979,13 +1983,14 @@
       const canTrackProgress = !!adminGoogleUser;
       const doneCount = canTrackProgress ? publishedStages.filter(stage => userCompletedStages.includes(stage.id)).length : 0;
       const progressPercent = canTrackProgress && publishedStages.length ? Math.round(doneCount / publishedStages.length * 100) : 0;
-      container.innerHTML = (canTrackProgress ? `
-        <div class="col-span-full flex items-center justify-between gap-3 px-1 pb-1">
-          <span class="text-xs sm:text-sm font-bold text-slate-600">Мій прогрес: ${doneCount} із ${publishedStages.length} етапів</span>
-          <span class="text-xs sm:text-sm font-extrabold text-[#4CAD3B]">${progressPercent}%</span>
-          <div class="hidden sm:block w-28 h-1.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full rounded-full bg-[#4CAD3B] transition-all" style="width:${progressPercent}%"></div></div>
-        </div>
-      ` : '') + publishedStages.map((stage) => {
+      const headerProgress = document.getElementById('headerProgress');
+      if (headerProgress) {
+        headerProgress.classList.toggle('hidden', !canTrackProgress);
+        headerProgress.classList.toggle('inline-flex', canTrackProgress);
+        document.getElementById('headerProgressLabel').textContent = `Мій прогрес: ${doneCount} із ${publishedStages.length} етапів`;
+        document.getElementById('headerProgressPercent').textContent = `${progressPercent}%`;
+      }
+      container.innerHTML = publishedStages.map((stage) => {
         const st = getStatusConfig(stage.status);
         const isCompleted = canTrackProgress && userCompletedStages.includes(stage.id);
         return `
@@ -2316,6 +2321,14 @@
         .filter(ev => (ev.pubStatus === 'published' || ev.published === true) && ev.date && ev.date.trim() !== '')
         .sort((a, b) => a.date.localeCompare(b.date));
 
+      const calendarIntro = `
+        <div class="mb-1">
+          <span class="text-xs font-bold uppercase tracking-widest text-[#EE781C]">Терміни та дедлайни 2027</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-[#224D83] mt-1">Календар вступника</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1.5">
+            Відображаються лише офіційно підтверджені події вступної кампанії 2027 року. Події без затвердженої дати не відображаються як заплановані.
+          </p>
+        </div>`;
       const viewSwitcher = `
         <div class="bg-[#F4F7FB] p-1.5 rounded-2xl border border-slate-200 space-y-1.5">
           <button id="btnCalGrid" onclick="setCalendarView('grid')" class="w-full px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${currentCalendarView === 'grid' ? 'bg-[#224D83] text-white shadow-sm' : 'text-slate-700 hover:text-[#224D83]'} flex items-center justify-center gap-2">
@@ -2335,7 +2348,7 @@
                 <p class="font-bold text-[#224D83]">Затверджені дати подій наразі формуються</p>
                 <p class="text-xs sm:text-sm text-slate-600 mt-1">Щойно приймальна комісія затвердить графік на 2027 рік, події з'являться у цьому списку.</p>
               </div>
-              <aside class="lg:col-span-4">${viewSwitcher}</aside>
+              <aside class="lg:col-span-4 space-y-4">${calendarIntro}${viewSwitcher}</aside>
             </div>
           `;
           return;
@@ -2436,6 +2449,7 @@
           </div>
 
           <div class="lg:col-span-4 space-y-4">
+            ${calendarIntro}
             ${viewSwitcher}
             <div class="bg-[#F4F7FB] p-5 rounded-3xl border border-slate-200">
               <h4 class="font-extrabold text-[#224D83] text-base mb-3">Підтверджені події (${monthNamesUk[month]})</h4>
