@@ -2330,9 +2330,12 @@
       if (currentCalendarView === 'list') {
         if (confirmedEvents.length === 0) {
           container.innerHTML = `
-            <div class="bg-[#F4F7FB] rounded-3xl p-8 text-center border border-slate-200">
-              <p class="font-bold text-[#224D83]">Затверджені дати подій наразі формуються</p>
-              <p class="text-xs sm:text-sm text-slate-600 mt-1">Щойно приймальна комісія затвердить графік на 2027 рік, події з'являться у цьому списку.</p>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <div class="lg:col-span-8 bg-[#F4F7FB] rounded-3xl p-8 text-center border border-slate-200">
+                <p class="font-bold text-[#224D83]">Затверджені дати подій наразі формуються</p>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1">Щойно приймальна комісія затвердить графік на 2027 рік, події з'являться у цьому списку.</p>
+              </div>
+              <aside class="lg:col-span-4">${viewSwitcher}</aside>
             </div>
           `;
           return;
@@ -2369,6 +2372,7 @@
             <div class="p-4 rounded-2xl bg-[#EE781C]/10 border border-[#EE781C]/25 text-xs text-slate-700 flex items-center gap-2.5">
               <span class="w-2.5 h-2.5 rounded-full bg-[#EE781C] shrink-0"></span>
               <span>Дати початку реєстрації, проведення вступних випробувань та оприлюднення результатів 2027 року мають статус <strong>«Інформація готується»</strong> і будуть додані після офіційного затвердження.</span>
+            </div>
             </div>
             <aside class="lg:col-span-4">${viewSwitcher}</aside>
           </div>
@@ -2407,13 +2411,10 @@
         `;
       }
 
-      while (startOffset + daysInMonth + (42 - startOffset - daysInMonth) < 42) {
+      let totalCells = startOffset + daysInMonth;
+      while (totalCells < 42) {
         cellsHtml += `<div class="h-14 sm:h-20 rounded-xl bg-slate-50/70 border border-slate-100"></div>`;
-      }
-
-      while (startOffset + daysInMonth < 42) {
-        cellsHtml += `<div class="h-14 sm:h-20 rounded-xl bg-slate-50/70 border border-slate-100"></div>`;
-        startOffset++;
+        totalCells++;
       }
 
       container.innerHTML = `
