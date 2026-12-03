@@ -200,7 +200,7 @@
     </section>    <!-- =================================================================== -->
     <!-- SECTION: APPLICANT CALENDAR (CALENDAR GRID + CHRONOLOGICAL LIST)    -->
     <!-- =================================================================== -->
-    <section id="calendar" class="hidden py-12 lg:py-16 bg-white border-y border-slate-200/80">
+    <section id="calendar" class="hidden py-8 sm:py-10 bg-white border-y border-slate-200/80">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
           <div>
@@ -2417,6 +2417,10 @@
             ` : ''}
           </div>
         `;
+      }
+
+      while (startOffset + daysInMonth + (42 - startOffset - daysInMonth) < 42) {
+        cellsHtml += `<div class="h-14 sm:h-20 rounded-xl bg-slate-50/70 border border-slate-100"></div>`;
       }
 
       container.innerHTML = `
