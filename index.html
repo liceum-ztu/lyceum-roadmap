@@ -137,6 +137,12 @@
     .header-icon-btn[aria-pressed="true"]{color:#224D83;background:#EAF1FA;border-color:#B9CBE0}
     body[data-theme="dark"] .header-icon-btn[aria-pressed="true"]{color:#A9CCF8;background:#203957;border-color:#456486}
     .header-icon-btn:focus-visible{outline:3px solid #EE781C;outline-offset:2px}
+    .roadmap-card-connector.is-user-completed{border:1px solid #39FF88!important;box-shadow:0 0 0 1px rgba(57,255,136,.48),0 0 12px rgba(57,255,136,.42),0 0 26px rgba(57,255,136,.2)!important}
+    body[data-theme="dark"] .roadmap-card-connector.is-user-completed{border-color:#39FF88!important;box-shadow:0 0 0 1px rgba(57,255,136,.55),0 0 14px rgba(57,255,136,.48),0 0 30px rgba(57,255,136,.24)!important}
+    .modal-stage-progress{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.42);background:rgba(255,255,255,.12);color:white;border-radius:9px;padding:6px 9px;font-size:10px;font-weight:800;white-space:nowrap}
+    .modal-stage-progress[aria-pressed="true"]{background:#D9FFE8;color:#126334;border-color:#8BFFB7;box-shadow:0 0 12px rgba(57,255,136,.35)}
+    .modal-stage-progress:focus-visible{outline:2px solid #fff;outline-offset:2px}
+    @media(max-width:520px){.modal-stage-progress{padding:5px 7px;font-size:9px}}
     #headerProgress{white-space:nowrap;cursor:pointer}
     #headerProgressPanel{color:var(--text-main)}
     #headerProgressItems button{width:100%;display:flex;align-items:center;gap:8px;text-align:left;padding:8px;border-radius:9px;font-size:11px;font-weight:700;color:var(--text-main)}
@@ -647,6 +653,7 @@
           <div class="flex items-center gap-2">
             <span id="modalStageNumber" class="text-xs font-extrabold uppercase tracking-wider text-white/80">Етап 1</span>
             <span id="modalStageBadge" class="px-3 py-0.5 rounded-full text-xs font-bold border bg-white text-[#224D83]">Триває</span>
+            <button id="modalStageProgressBtn" type="button" class="modal-stage-progress hidden" onclick="toggleCurrentModalStageCompleted()" aria-pressed="false"><span id="modalStageProgressIcon">○</span><span id="modalStageProgressLabel">Позначити виконаним</span></button>
           </div>
           <h3 id="modalStageTitle" class="text-lg sm:text-xl font-extrabold mt-1">Назва етапу</h3>
         </div>
@@ -1854,6 +1861,25 @@
       renderPwaTrackerView();
     }
 
+    function renderModalStageProgress(stage) {
+      const button = document.getElementById('modalStageProgressBtn');
+      if (!button) return;
+      const canTrack = !!adminGoogleUser;
+      const completed = canTrack && userCompletedStages.includes(stage.id);
+      button.classList.toggle('hidden', !canTrack);
+      button.setAttribute('aria-pressed', String(completed));
+      document.getElementById('modalStageProgressIcon').textContent = completed ? '✓' : '○';
+      document.getElementById('modalStageProgressLabel').textContent = completed ? 'Виконано' : 'Позначити виконаним';
+      button.setAttribute('aria-label', completed ? 'Зняти позначку виконання етапу' : 'Позначити етап виконаним');
+    }
+
+    function toggleCurrentModalStageCompleted() {
+      if (currentModalStageId == null) return;
+      toggleUserStageCompleted(currentModalStageId);
+      const stage = portalData.stages.find(item => item.id === currentModalStageId);
+      if (stage) renderModalStageProgress(stage);
+    }
+
     function resetPersonalProgress() {
       if (!adminGoogleUser) return;
       userCompletedStages = [];
@@ -2038,7 +2064,7 @@
         const st = getStatusConfig(stage.status);
         const isCompleted = canTrackProgress && userCompletedStages.includes(stage.id);
         return `
-          <div onclick="openStageModal(${stage.id})" class="roadmap-card-connector relative bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md hover:border-[#224D83]/40 transition-all duration-200 cursor-pointer flex flex-col justify-between group">
+          <div onclick="openStageModal(${stage.id})" class="roadmap-card-connector relative bg-white rounded-2xl p-5 border border-slate-200 shadow-sm ${isCompleted ? 'is-user-completed' : ''} hover:shadow-md hover:border-[#224D83]/40 transition-all duration-200 cursor-pointer flex flex-col justify-between group">
             <span class="hidden"></span>
 
             <div>
@@ -2092,6 +2118,7 @@
       badgeEl.textContent = st.label;
       badgeEl.className = `px-3 py-0.5 rounded-full text-xs font-bold border bg-white text-[#224D83]`;
       document.getElementById('modalStageTitle').textContent = stage.title;
+      renderModalStageProgress(stage);
 
       const bodyEl = document.getElementById('modalStageBody');
       bodyEl.innerHTML = buildStageModalContent(stage);
@@ -3864,6 +3891,7 @@
       adminSaveSettings,
       exportPortalBackup,
       toggleUserStageCompleted,
+      toggleCurrentModalStageCompleted,
       resetPersonalProgress,
       triggerPwaInstall,
       get editingEventId() { return editingEventId; },
