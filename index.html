@@ -129,6 +129,8 @@
     body[data-theme="dark"] #themeToggleBtn{background:var(--surface)!important;color:var(--text-main)!important;border-color:var(--line)!important}
     .header-icon-btn{width:38px;height:38px;min-width:38px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text-main);transition:background .18s,border-color .18s,color .18s}
     .header-icon-btn:hover{background:var(--surface-muted);border-color:#9AAEC5}
+    .header-icon-btn.account-active{background:#224D83;color:#fff;border-color:#224D83}
+    body[data-theme="dark"] .header-icon-btn.account-active{background:#274B75;color:#fff;border-color:#456486}
     .header-icon-btn[aria-pressed="true"]{color:#224D83;background:#EAF1FA;border-color:#B9CBE0}
     body[data-theme="dark"] .header-icon-btn[aria-pressed="true"]{color:#A9CCF8;background:#203957;border-color:#456486}
     .header-icon-btn:focus-visible{outline:3px solid #EE781C;outline-offset:2px}
@@ -1657,13 +1659,10 @@
       const btnAdmin = document.getElementById('btnModeAdmin');
 
       [publicView, pwaView, adminView].forEach(view => view?.classList.add('hidden'));
-      const inactiveClass = 'min-h-9 px-3 rounded-lg bg-[#224D83] hover:bg-[#193963] text-white text-xs font-semibold shadow-sm transition';
-      if (btnPublic) btnPublic.className = inactiveClass;
-      if (btnAdmin) btnAdmin.className = inactiveClass;
+      if (btnAdmin) btnAdmin.classList.toggle('account-active', mode === 'admin');
 
       if (mode === 'admin') {
         adminView?.classList.remove('hidden');
-        if (btnAdmin) btnAdmin.className = 'min-h-9 px-3 rounded-lg bg-[#193963] hover:bg-[#224D83] text-white text-xs font-semibold shadow-sm transition';
         updateAdminAuthUI();
       } else if (mode === 'pwa' && pwaView) {
         // Keep the legacy direct PWA route working, but do not expose a separate progress menu.
