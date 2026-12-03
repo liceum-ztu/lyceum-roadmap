@@ -138,6 +138,7 @@
     body[data-theme="dark"] .header-icon-btn[aria-pressed="true"]{color:#A9CCF8;background:#203957;border-color:#456486}
     .header-icon-btn:focus-visible{outline:3px solid #EE781C;outline-offset:2px}
     .roadmap-card-connector.is-user-completed{border:1px solid #39FF88!important;box-shadow:0 0 0 1px rgba(57,255,136,.48),0 0 12px rgba(57,255,136,.42),0 0 26px rgba(57,255,136,.2)!important}
+    .roadmap-card-connector.is-user-overdue{border:1px solid #F07836!important;box-shadow:0 0 0 1px rgba(240,120,54,.28),0 0 12px rgba(240,120,54,.28),0 0 24px rgba(229,62,35,.16)!important}
     body[data-theme="dark"] .roadmap-card-connector.is-user-completed{border-color:#39FF88!important;box-shadow:0 0 0 1px rgba(57,255,136,.55),0 0 14px rgba(57,255,136,.48),0 0 30px rgba(57,255,136,.24)!important}
     .modal-stage-progress{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.42);background:rgba(255,255,255,.12);color:white;border-radius:9px;padding:6px 9px;font-size:10px;font-weight:800;white-space:nowrap}
     .modal-stage-progress[aria-pressed="true"]{background:#D9FFE8;color:#126334;border-color:#8BFFB7;box-shadow:0 0 12px rgba(57,255,136,.35)}
@@ -1897,7 +1898,7 @@
       const overdue = !!deadline && deadline.getTime() < Date.now();
       if (card) {
         card.classList.toggle('is-stage-completed', completed && !overdue);
-        card.classList.toggle('is-stage-overdue', completed && overdue);
+        card.classList.toggle('is-stage-overdue', overdue);
       }
       if (!button) return;
       button.classList.toggle('hidden', !canTrack);
@@ -2098,8 +2099,10 @@
       container.innerHTML = publishedStages.map((stage) => {
         const st = getStatusConfig(stage.status);
         const isCompleted = canTrackProgress && userCompletedStages.includes(stage.id);
+        const stageDeadline = getStageDeadline(stage);
+        const isOverdue = !!stageDeadline && stageDeadline.getTime() < Date.now();
         return `
-          <div onclick="openStageModal(${stage.id})" class="roadmap-card-connector relative bg-white rounded-2xl p-5 border border-slate-200 shadow-sm ${isCompleted ? 'is-user-completed' : ''} hover:shadow-md hover:border-[#224D83]/40 transition-all duration-200 cursor-pointer flex flex-col justify-between group">
+          <div onclick="openStageModal(${stage.id})" class="roadmap-card-connector relative bg-white rounded-2xl p-5 border border-slate-200 shadow-sm ${isOverdue ? 'is-user-overdue' : (isCompleted ? 'is-user-completed' : '')} hover:shadow-md hover:border-[#224D83]/40 transition-all duration-200 cursor-pointer flex flex-col justify-between group">
             <span class="hidden"></span>
 
             <div>
