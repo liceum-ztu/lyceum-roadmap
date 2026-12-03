@@ -127,32 +127,32 @@
     #roadmap .roadmap-card-connector{min-height:190px}
     body[data-theme="dark"] header{background:rgba(17,31,51,.96)!important;border-color:var(--line)!important}
     body[data-theme="dark"] #themeToggleBtn{background:var(--surface)!important;color:var(--text-main)!important;border-color:var(--line)!important}
-    @media(max-width:420px){header nav{min-height:62px}header nav>a img{max-width:155px;height:40px}#themeToggleBtn,#btnModeAdmin{padding-left:10px;padding-right:10px}}
-
+    .header-icon-btn{width:38px;height:38px;min-width:38px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text-main);transition:background .18s,border-color .18s,color .18s}
+    .header-icon-btn:hover{background:var(--surface-muted);border-color:#9AAEC5}
+    .header-icon-btn[aria-pressed="true"]{color:#224D83;background:#EAF1FA;border-color:#B9CBE0}
+    body[data-theme="dark"] .header-icon-btn[aria-pressed="true"]{color:#A9CCF8;background:#203957;border-color:#456486}
+    .header-icon-btn:focus-visible{outline:3px solid #EE781C;outline-offset:2px}
+    #headerProgress{white-space:nowrap}
     @media(max-width:520px){
+      header nav{min-height:60px;padding-left:10px;padding-right:10px;gap:6px}
+      header nav>a img{width:42px;height:40px}
+      header nav>div:last-child{gap:4px}
+      #publicViewToggle{gap:4px}
+      .header-icon-btn{width:34px;height:34px;min-width:34px;border-radius:9px}
+      .header-icon-btn svg{width:18px;height:18px}
       #headerProgress{padding:5px 6px;gap:4px}
-      #headerProgressLabel{font-size:9px;white-space:normal;line-height:1.1;max-width:76px}
-      #headerProgressPercent{font-size:9px}
-    }
-    @media(max-width:360px){#headerProgressLabel{max-width:58px;font-size:8px}}
-        #publicViewSwitchThumb.translate-x-5{transform:translateX(20px)}
-    @media(max-width:420px){
-      header nav{min-height:62px;gap:5px}
-      header nav>a img{max-width:155px;height:40px}
-      #publicViewToggle{gap:3px}
-      #stagesViewBtn,#calendarViewBtn{font-size:10px}
-      #themeToggleBtn,#btnModeAdmin{padding-left:8px;padding-right:8px}
+      #headerProgressLabel,#headerProgressPercent{font-size:10px}
+      #headerMenuPanel{right:0;max-width:calc(100vw - 12px)}
     }
     @media(max-width:360px){
-      header nav{padding-left:8px;padding-right:8px;gap:3px}
-      header nav>a img{width:46px;height:34px;max-width:46px}
-      header nav>a span{font-size:8px}
-      #publicViewToggle{gap:2px}
-      #publicViewSwitch{width:30px;height:18px}
-      #publicViewSwitchThumb{width:14px;height:14px}
-      #publicViewSwitchThumb.translate-x-5{transform:translateX(12px)}
-      #stagesViewBtn,#calendarViewBtn{font-size:9px}
-      #themeToggleBtn,#btnModeAdmin{padding-left:6px;padding-right:6px}
+      header nav{padding-left:7px;padding-right:7px;gap:4px}
+      header nav>a img{width:36px;height:36px}
+      header nav>div:last-child{gap:3px}
+      #publicViewToggle{gap:3px}
+      .header-icon-btn{width:32px;height:32px;min-width:32px}
+      .header-icon-btn svg{width:17px;height:17px}
+      #headerProgress{padding:4px 5px;gap:3px}
+      #headerProgressLabel,#headerProgressPercent{font-size:9px}
     }
 
   </style>
@@ -165,34 +165,32 @@
   <!-- Верхнє меню: бренд, навігація, тема та вхід -->
   <header class="sticky top-0 z-40 w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
     <nav class="relative max-w-7xl mx-auto min-h-[68px] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
-      <a href="./" class="flex items-center gap-1.5 sm:gap-2.5 min-w-0 group" aria-label="Дорожня карта вступника — на головну сторінку">
-        <img src="https://lyceum.ztu.edu.ua/wp-content/uploads/2024/10/resize-image-online.com_1729787755_cropped-cropped-i01-_g5iu4sm7.png" alt="Оригінальний логотип Наукового ліцею Житомирської політехніки" class="h-9 sm:h-12 max-w-[64px] sm:max-w-[125px] object-contain object-left shrink-0" />
-        <span class="min-w-0 leading-tight">
-          <span class="block text-[10px] sm:text-sm font-extrabold text-[#224D83] group-hover:text-[#EE781C] transition">Дорожня карта</span>
-          <span class="block text-[9px] sm:text-xs font-semibold text-slate-600">вступника · 2027</span>
-        </span>
+      <a href="./" class="flex items-center justify-center shrink-0" aria-label="Дорожня карта вступника — на головну сторінку" title="На головну">
+        <img src="https://lyceum.ztu.edu.ua/wp-content/uploads/2024/10/resize-image-online.com_1729787755_cropped-cropped-i01-_g5iu4sm7.png" alt="Логотип Наукового ліцею Житомирської політехніки" class="h-10 sm:h-12 w-12 sm:w-14 object-contain shrink-0" />
       </a>
-      <div id="headerProgress" class="hidden items-center gap-2 rounded-xl bg-[#F4F7FB] border border-slate-200 px-2.5 py-1.5 min-w-0" aria-live="polite">
-        <span id="headerProgressLabel" class="text-[10px] sm:text-xs font-bold text-slate-600 whitespace-nowrap">Мій прогрес: 0 із 8 етапів</span>
-        <span id="headerProgressPercent" class="text-[10px] sm:text-xs font-extrabold text-[#4CAD3B]">0%</span>
+      <div id="headerProgress" class="hidden items-center gap-1.5 rounded-lg bg-[#F4F7FB] border border-slate-200 px-2 py-1.5 shrink-0" aria-live="polite" title="Мій прогрес">
+        <span id="headerProgressLabel" class="text-[11px] sm:text-xs font-extrabold text-slate-700 whitespace-nowrap">0/8</span>
+        <span id="headerProgressPercent" class="text-[11px] sm:text-xs font-extrabold text-[#4CAD3B] whitespace-nowrap">0%</span>
       </div>
       <div class="flex items-center gap-1 sm:gap-2 shrink-0">
-        <div id="publicViewToggle" class="inline-flex items-center gap-1 sm:gap-1.5 shrink-0" role="group" aria-label="Режим перегляду">
-          <button id="stagesViewBtn" type="button" onclick="showRoadmapFromMenu()" aria-pressed="true" class="text-[10px] sm:text-xs font-bold text-[#224D83] whitespace-nowrap px-0.5">Етапи</button>
-          <button id="publicViewSwitch" type="button" role="switch" aria-label="Перемкнути між етапами та календарем" aria-checked="false" onclick="togglePublicView()" class="relative w-9 sm:w-10 h-5 sm:h-6 rounded-full bg-[#224D83] transition-colors duration-200 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE781C] focus-visible:ring-offset-2">
-            <span id="publicViewSwitchThumb" class="absolute left-0.5 top-0.5 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white shadow-sm transition-transform duration-200"></span>
+        <div id="publicViewToggle" class="inline-flex items-center gap-1 shrink-0" role="group" aria-label="Режим перегляду">
+          <button id="stagesViewBtn" type="button" onclick="showRoadmapFromMenu()" aria-pressed="true" aria-label="Етапи" title="Етапи" class="header-icon-btn" >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/></svg>
           </button>
-          <button id="calendarViewBtn" type="button" onclick="showCalendarFromMenu()" aria-pressed="false" class="text-[10px] sm:text-xs font-semibold text-slate-500 whitespace-nowrap px-0.5">Календар</button>
+          <button id="calendarViewBtn" type="button" onclick="showCalendarFromMenu()" aria-pressed="false" aria-label="Календар" title="Календар" class="header-icon-btn">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
+          </button>
         </div>
-        <button id="themeToggleBtn" onclick="toggleTheme()" class="min-h-9 w-9 sm:w-auto px-2 sm:px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition inline-flex items-center justify-center gap-2" aria-label="Змінити тему" title="Змінити тему">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><g id="themeToggleIcon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></g></svg>
-          <span class="hidden sm:inline">Тема</span>
+        <button id="themeToggleBtn" onclick="toggleTheme()" class="header-icon-btn" aria-label="Змінити тему" title="Змінити тему">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><g id="themeToggleIcon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></g></svg>
         </button>
-        <button id="infoModalOpenBtn" type="button" onclick="openInfoModal()" aria-label="Інформація" title="Інформація" class="min-h-9 w-9 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[#224D83] transition inline-flex items-center justify-center">
+        <button id="infoModalOpenBtn" type="button" onclick="openInfoModal()" aria-label="Інформація" title="Інформація" class="header-icon-btn">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
         </button>
         <div class="relative">
-          <button id="btnModeAdmin" onclick="handleHeaderAccountClick()" aria-controls="headerMenuPanel" aria-expanded="false" class="min-h-9 px-2.5 sm:px-3 rounded-lg bg-[#224D83] hover:bg-[#193963] text-white text-[10px] sm:text-xs font-semibold shadow-sm transition whitespace-nowrap" aria-label="Вхід">Вхід</button>
+          <button id="btnModeAdmin" type="button" onclick="handleHeaderAccountClick()" aria-controls="headerMenuPanel" aria-expanded="false" class="header-icon-btn" aria-label="Вхід" title="Профіль">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          </button>
           <div id="headerMenuPanel" class="hidden absolute right-0 top-full mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 bg-white shadow-xl p-2 z-50">
             <div id="headerMenuItems" class="space-y-1"></div>
           </div>
@@ -1743,14 +1741,8 @@
       const switchButton = document.getElementById('publicViewSwitch');
       const thumb = document.getElementById('publicViewSwitchThumb');
 
-      if (stagesButton) {
-        stagesButton.setAttribute('aria-pressed', String(!isCalendar));
-        stagesButton.className = 'text-[10px] sm:text-xs whitespace-nowrap px-0.5 ' + (isCalendar ? 'font-semibold text-slate-500' : 'font-extrabold text-[#224D83]');
-      }
-      if (calendarButton) {
-        calendarButton.setAttribute('aria-pressed', String(isCalendar));
-        calendarButton.className = 'text-[10px] sm:text-xs whitespace-nowrap px-0.5 ' + (isCalendar ? 'font-extrabold text-[#224D83]' : 'font-semibold text-slate-500');
-      }
+      if (stagesButton) stagesButton.setAttribute('aria-pressed', String(!isCalendar));
+      if (calendarButton) calendarButton.setAttribute('aria-pressed', String(isCalendar));
       if (switchButton) {
         switchButton.setAttribute('aria-checked', String(isCalendar));
         switchButton.classList.toggle('bg-[#EE781C]', isCalendar);
@@ -1776,8 +1768,9 @@
       const button = document.getElementById('btnModeAdmin');
       const items = document.getElementById('headerMenuItems');
       if (button) {
-        button.textContent = !adminGoogleUser ? 'Вхід' : (isAdminAuthorized ? 'Адмін-панель' : 'Профіль');
-        button.setAttribute('aria-label', !adminGoogleUser ? 'Вхід через Google' : (isAdminAuthorized ? 'Відкрити адмін-панель' : 'Обліковий запис'));
+        const accountLabel = !adminGoogleUser ? 'Вхід через Google' : (isAdminAuthorized ? 'Відкрити адмін-панель' : 'Обліковий запис');
+        button.setAttribute('aria-label', accountLabel);
+        button.setAttribute('title', !adminGoogleUser ? 'Вхід' : (isAdminAuthorized ? 'Адмін-панель' : 'Профіль'));
       }
       if (!items) return;
       if (!adminGoogleUser || isAdminAuthorized) {
@@ -1988,7 +1981,7 @@
       if (headerProgress) {
         headerProgress.classList.toggle('hidden', !canTrackProgress);
         headerProgress.classList.toggle('inline-flex', canTrackProgress);
-        document.getElementById('headerProgressLabel').textContent = `Мій прогрес: ${doneCount} із ${publishedStages.length} етапів`;
+        document.getElementById('headerProgressLabel').textContent = `${doneCount}/${publishedStages.length}`;
         document.getElementById('headerProgressPercent').textContent = `${progressPercent}%`;
       }
       container.innerHTML = publishedStages.map((stage) => {
