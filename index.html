@@ -1691,7 +1691,7 @@
         renderPwaTrackerView();
       } else {
         publicView?.classList.remove('hidden');
-        setPublicSection('stages', false);
+        setPublicSection('stages');
         if (btnPublic) btnPublic.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold text-xs transition bg-white text-[#224D83] shadow-sm';
         renderAllPublicSections();
       }
@@ -1721,7 +1721,7 @@
       }
     }
 
-    function setPublicSection(section, shouldScroll = true) {
+    function setPublicSection(section) {
       const showCalendar = section === 'calendar';
       const roadmap = document.getElementById('roadmap');
       const calendar = document.getElementById('calendar');
@@ -1733,13 +1733,6 @@
 
       updatePublicViewToggleState();
       renderHeaderMenuState();
-
-      const activeSection = showCalendar ? calendar : roadmap;
-      if (shouldScroll && activeSection) {
-        activeSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        activeSection.setAttribute('tabindex', '-1');
-        activeSection.focus({ preventScroll: true });
-      }
     }
 
     function showCalendarFromMenu() {
