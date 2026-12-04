@@ -187,6 +187,13 @@
       transition:transform .32s cubic-bezier(.2,.75,.25,1),background-color .32s ease,border-color .32s ease,box-shadow .36s ease!important;
       will-change:transform,box-shadow;
     }
+    /* Subtle green surface marks completed stages in both themes. */
+    body:not([data-theme="dark"]) #roadmap .roadmap-card-connector.is-user-completed{
+      background:rgba(57,217,119,.075)!important;
+    }
+    body[data-theme="dark"] #roadmap .roadmap-card-connector.is-user-completed{
+      background:rgba(57,217,119,.09)!important;
+    }
     #roadmap .roadmap-card-connector:hover{
       transform:translateY(-4px);
       background:var(--surface-muted)!important;
