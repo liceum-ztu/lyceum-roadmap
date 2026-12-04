@@ -209,10 +209,12 @@
     #signInNudge{position:fixed;right:20px;top:84px;z-index:90;width:min(390px,calc(100vw - 24px));animation:nudgeAppear .28s ease-out;box-shadow:0 16px 44px rgba(15,23,42,.2)}
     #signInNudge[hidden]{display:none!important}
     #signInNudgeArrow{animation:nudgePoint 3.8s ease-in-out infinite}
+    #btnModeAdmin.guest-signin-pulse{border-color:#EE781C!important;color:#D96512!important;animation:guestSignInGlow 2.1s ease-in-out infinite}
+    @keyframes guestSignInGlow{0%,100%{box-shadow:0 0 0 0 rgba(238,120,28,.16),0 0 7px rgba(238,120,28,.22)}50%{box-shadow:0 0 0 4px rgba(238,120,28,.12),0 0 19px rgba(238,120,28,.72),0 0 30px rgba(238,120,28,.28)}}
     @keyframes nudgeAppear{from{opacity:0;transform:translateY(-10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
     @keyframes nudgePoint{0%,72%,100%{transform:translateY(0);opacity:.72}80%,88%{transform:translateY(-4px);opacity:1}}
     @media(max-width:520px){#signInNudge{top:72px;right:12px;width:calc(100vw - 24px)}}
-    @media(prefers-reduced-motion:reduce){#signInNudge,#signInNudgeArrow{animation:none!important}}
+    @media(prefers-reduced-motion:reduce){#signInNudge,#signInNudgeArrow,#btnModeAdmin.guest-signin-pulse{animation:none!important}}
 
     .roadmap-card-connector.is-user-overdue{border:1px solid #F07836!important;box-shadow:0 0 0 1px rgba(240,120,54,.28),0 0 12px rgba(240,120,54,.28),0 0 24px rgba(229,62,35,.16)!important}
     body[data-theme="dark"] .roadmap-card-connector.is-user-completed{border-color:#39FF88!important;box-shadow:0 0 0 1px rgba(57,255,136,.55),0 0 14px rgba(57,255,136,.48),0 0 30px rgba(57,255,136,.24)!important}
@@ -1893,10 +1895,31 @@
 
     function updateSignInNudge(isSignedIn) {
       const nudge = document.getElementById('signInNudge');
-      if (!nudge) return;
+      const button = document.getElementById('btnModeAdmin');
+      if (!nudge || !button) return;
       let dismissed = false;
       try { dismissed = sessionStorage.getItem('ztu_signin_nudge_dismissed') === '1'; } catch (e) {}
-      nudge.hidden = !!isSignedIn || dismissed;
+      const guestCanSee = !isSignedIn && !dismissed;
+      button.classList.toggle('guest-signin-pulse', guestCanSee);
+      if (!guestCanSee) nudge.hidden = true;
+      if (button.dataset.nudgeEventsBound === '1') return;
+      button.dataset.nudgeEventsBound = '1';
+      const show = () => {
+        if (button.classList.contains('guest-signin-pulse')) nudge.hidden = false;
+      };
+      const hideIfOutside = () => {
+        window.setTimeout(() => {
+          if (!button.matches(':hover') && !nudge.matches(':hover') && !nudge.contains(document.activeElement) && !button.matches(':focus')) nudge.hidden = true;
+        }, 140);
+      };
+      button.addEventListener('pointerenter', show);
+      button.addEventListener('pointerleave', hideIfOutside);
+      button.addEventListener('focus', show);
+      button.addEventListener('blur', hideIfOutside);
+      nudge.addEventListener('pointerenter', show);
+      nudge.addEventListener('pointerleave', hideIfOutside);
+      nudge.addEventListener('focusin', show);
+      nudge.addEventListener('focusout', hideIfOutside);
     }
 
     function handleHeaderAccountClick() {
