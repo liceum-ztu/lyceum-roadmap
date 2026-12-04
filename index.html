@@ -205,6 +205,20 @@
     @media(hover:none){#roadmap .roadmap-card-connector:hover{transform:none}}
     @media(prefers-reduced-motion:reduce){#roadmap .roadmap-card-connector{transition:none!important}#roadmap .roadmap-card-connector:hover{transform:none}}
 
+    /* Center calendar content vertically on larger desktop screens, matching the roadmap view. */
+    @media (min-width: 1024px) and (min-height: 700px) {
+      body.calendar-open:not(.admin-mode) #calendar{
+        min-height:calc(100dvh - 68px);
+        display:flex;
+        align-items:center;
+        padding-top:2rem;
+        padding-bottom:2rem;
+      }
+      body.calendar-open:not(.admin-mode) #calendarViewContainer{
+        width:100%;
+      }
+    }
+
     /* Floating sign-in reminder for guests */
     #signInNudge{position:fixed;right:20px;top:84px;z-index:90;width:min(390px,calc(100vw - 24px));animation:nudgeAppear .28s ease-out;box-shadow:0 16px 44px rgba(15,23,42,.2)}
     #signInNudge[hidden]{display:none!important}
