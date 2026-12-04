@@ -1943,7 +1943,7 @@
         showToast('Щоб відмічати пройдені етапи та бачити прогрес, увійдіть через Google.', 'warning');
         return;
       }
-      const idx = userCompletedStages.indexOf(stageId);
+      const idx = userCompletedStages.findIndex(id => String(id) === String(stageId));
       if (idx === -1) {
         userCompletedStages.push(stageId);
         showToast('Етап позначено як виконаний у вашому трекері!', 'success');
@@ -1982,7 +1982,7 @@
       const button = document.getElementById('modalStageProgressBtn');
       const card = document.getElementById('stageDetailModalCard');
       const canTrack = !!adminGoogleUser;
-      const completed = canTrack && userCompletedStages.includes(stage.id);
+      const completed = canTrack && userCompletedStages.some(id => String(id) === String(stage.id));
       const deadline = getStageDeadline(stage);
       const overdue = !!deadline && deadline.getTime() < Date.now();
       if (card) {
@@ -1999,9 +1999,9 @@
     }
 
     function toggleCurrentModalStageCompleted() {
-      if (currentModalStageId == null) return;
+      if (currentModalStageId == null || !adminGoogleUser) return;
       toggleUserStageCompleted(currentModalStageId);
-      const stage = portalData.stages.find(item => item.id === currentModalStageId);
+      const stage = portalData.stages.find(item => String(item.id) === String(currentModalStageId));
       if (stage) renderModalStageProgress(stage);
     }
 
