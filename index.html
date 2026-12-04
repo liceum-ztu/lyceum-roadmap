@@ -129,6 +129,21 @@
 
     body[data-theme="dark"] .stage-detail-link{background:#DCEBFA!important;color:#193963!important;border-color:#A9CCF8!important}
     body[data-theme="dark"] .group:hover .stage-detail-link{background:#FDE6D5!important;color:#9A3412!important;border-color:#EE781C!important}
+    /* Center the complete eight-stage roadmap in the available desktop viewport. */
+    @media (min-width: 1024px) and (min-height: 700px) {
+      body:not(.admin-mode):not(.calendar-open) #publicPortalView #roadmap{
+        min-height:calc(100dvh - 68px);
+        display:flex;
+        flex-direction:column;
+        justify-content:center;
+        padding-top:2rem;
+        padding-bottom:2rem;
+      }
+      body:not(.admin-mode):not(.calendar-open) #roadmapContainer{
+        width:100%;
+        align-content:center;
+      }
+    }
     #roadmap .roadmap-card-connector{min-height:190px}
     body[data-theme="dark"] header{background:rgba(17,31,51,.96)!important;border-color:var(--line)!important}
     body[data-theme="dark"] #themeToggleBtn{background:var(--surface)!important;color:var(--text-main)!important;border-color:var(--line)!important}
