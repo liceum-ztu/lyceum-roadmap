@@ -129,7 +129,22 @@
 
     body[data-theme="dark"] .stage-detail-link{background:#DCEBFA!important;color:#193963!important;border-color:#A9CCF8!important}
     body[data-theme="dark"] .group:hover .stage-detail-link{background:#FDE6D5!important;color:#9A3412!important;border-color:#EE781C!important}
-    /* Center the complete eight-stage roadmap in the available desktop viewport. */
+    /* Keep the public roadmap and calendar in the same outer frame. */
+    @media (min-width: 1024px) {
+      body:not(.admin-mode) #publicPortalView #roadmap,
+      body:not(.admin-mode) #publicPortalView #calendar{
+        width:100%;
+        max-width:80rem;
+        margin-inline:auto;
+        box-sizing:border-box;
+      }
+      body:not(.admin-mode) #publicPortalView #calendar > div{
+        width:100%;
+        max-width:none;
+        box-sizing:border-box;
+      }
+    }
+    /* Center both views inside the same available desktop viewport height. */
     @media (min-width: 1024px) and (min-height: 700px) {
       body:not(.admin-mode):not(.calendar-open) #publicPortalView #roadmap{
         min-height:calc(100dvh - 68px);
@@ -142,6 +157,16 @@
       body:not(.admin-mode):not(.calendar-open) #roadmapContainer{
         width:100%;
         align-content:center;
+      }
+      body.calendar-open:not(.admin-mode) #publicPortalView #calendar{
+        min-height:calc(100dvh - 68px);
+        display:flex;
+        align-items:center;
+        padding-top:2rem;
+        padding-bottom:2rem;
+      }
+      body.calendar-open:not(.admin-mode) #calendarViewContainer{
+        width:100%;
       }
     }
     #roadmap .roadmap-card-connector{min-height:190px}
@@ -204,20 +229,6 @@
     }
     @media(hover:none){#roadmap .roadmap-card-connector:hover{transform:none}}
     @media(prefers-reduced-motion:reduce){#roadmap .roadmap-card-connector{transition:none!important}#roadmap .roadmap-card-connector:hover{transform:none}}
-
-    /* Center calendar content vertically on larger desktop screens, matching the roadmap view. */
-    @media (min-width: 1024px) and (min-height: 700px) {
-      body.calendar-open:not(.admin-mode) #calendar{
-        min-height:calc(100dvh - 68px);
-        display:flex;
-        align-items:center;
-        padding-top:2rem;
-        padding-bottom:2rem;
-      }
-      body.calendar-open:not(.admin-mode) #calendarViewContainer{
-        width:100%;
-      }
-    }
 
     /* Floating sign-in reminder for guests */
     #signInNudge{position:fixed;right:20px;top:84px;z-index:90;width:min(390px,calc(100vw - 24px));animation:nudgeAppear .28s ease-out;box-shadow:0 16px 44px rgba(15,23,42,.2)}
