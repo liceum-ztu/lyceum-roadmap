@@ -158,6 +158,21 @@
       border-color:rgba(238,120,28,.72)!important;
       box-shadow:0 10px 28px rgba(0,0,0,.28),0 0 0 1px rgba(238,120,28,.18)!important;
     }
+    /* Light theme: completed cards glow green; pending cards have a soft orange tint and glow. */
+    body:not([data-theme="dark"]) #roadmap .roadmap-card-connector:not(.is-user-completed):not(.is-user-overdue){
+      background:rgba(238,120,28,.055)!important;
+      border-color:rgba(238,120,28,.24)!important;
+    }
+    body:not([data-theme="dark"]) #roadmap .roadmap-card-connector:not(.is-user-completed):not(.is-user-overdue):hover{
+      background:rgba(238,120,28,.12)!important;
+      border-color:#F0A05C!important;
+      box-shadow:0 0 0 1px rgba(238,120,28,.24),0 0 16px rgba(238,120,28,.22),0 0 30px rgba(238,120,28,.12),0 10px 26px rgba(34,77,131,.10)!important;
+    }
+    body:not([data-theme="dark"]) #roadmap .roadmap-card-connector.is-user-completed:hover{
+      background:rgba(57,255,136,.10)!important;
+      border-color:#24B968!important;
+      box-shadow:0 0 0 1px rgba(36,185,104,.48),0 0 18px rgba(57,255,136,.42),0 0 32px rgba(57,255,136,.22),0 10px 26px rgba(34,77,131,.10)!important;
+    }
     /* Completed cards use a brighter green hover in dark mode; pending cards keep orange. */
     body[data-theme="dark"] #roadmap .roadmap-card-connector.is-user-completed:hover{
       background:#193A32!important;
