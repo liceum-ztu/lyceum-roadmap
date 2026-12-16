@@ -7,8 +7,8 @@ service cloud.firestore {
 
     function isAdmin() {
       return signedIn()
-        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true;
+        && request.auth.token.email == 'simba@ztu.edu.ua'
+        && request.auth.token.email_verified == true;
     }
 
     match /settings/{documentId} {
@@ -46,9 +46,9 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
+    // Admin identities are controlled by the verified Google email claim above.
     match /admins/{uid} {
-      allow get: if signedIn() && request.auth.uid == uid;
-      allow list, create, update, delete: if false;
+      allow read, write: if false;
     }
 
     match /{document=**} {
