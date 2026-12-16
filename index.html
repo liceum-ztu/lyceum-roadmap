@@ -1403,10 +1403,9 @@
 
           if (user) {
             try {
-              // An authenticated Google account is not automatically an administrator.
-              // An administrator must have an active document at admins/{Firebase UID}.
-              const adminDoc = await getDoc(doc(db, 'admins', user.uid));
-              isAdminAuthorized = adminDoc.exists() && adminDoc.data().active === true;
+              // Only the explicitly approved, verified Google account can edit portal content.
+              isAdminAuthorized = user.emailVerified === true
+                && String(user.email || '').toLowerCase() === 'simba@ztu.edu.ua';
             } catch (err) {
               console.error('Admin authorization check failed:', err);
             }
@@ -3392,6 +3391,19 @@
                   <label class="block text-[11px] font-bold text-slate-600 mb-1">Короткий опис картки</label>
                   <input type="text" value="${escapeHtml(st.shortDesc)}" onchange="adminUpdateStageField(${st.id}, 'shortDesc', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white" />
                 </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Вступний текст у вікні «Детальніше»</label>
+                    <textarea id="stageIntro_${st.id}" rows="5" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">${escapeHtml(st.details?.intro || '')}</textarea>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Основні пункти (кожен з нового рядка)</label>
+                    <textarea id="stageHighlights_${st.id}" rows="5" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">${escapeHtml((st.details?.highlights || []).join('\n'))}</textarea>
+                  </div>
+                </div>
+                <div class="flex justify-end">
+                  <button onclick="adminSaveStageDetails(${st.id})" class="px-4 py-2 rounded-xl bg-[#224D83] hover:bg-[#193963] text-white text-xs font-bold">Зберегти детальний текст</button>
+                </div>
               </div>
             `).join('')}
           </div>
@@ -3792,6 +3804,20 @@
       }
     }
 
+    async function adminSaveStageDetails(id) {
+      const stage = portalData.stages.find(s => String(s.id) === String(id));
+      if (!stage) return;
+      const intro = document.getElementById(`stageIntro_${id}`)?.value.trim() || '';
+      const highlightsRaw = document.getElementById(`stageHighlights_${id}`)?.value || '';
+      stage.details = { ...(stage.details || {}), intro,
+        highlights: highlightsRaw.split('\n').map(line => line.trim()).filter(Boolean) };
+      const ok = await persistDocToCloud('stages', stage.id, stage);
+      if (ok) {
+        renderAllPublicSections();
+        showToast('Детальний текст етапу збережено', 'success');
+      }
+    }
+
     async function adminMoveStage(id, dir) {
       const sorted = [...portalData.stages].sort((a, b) => a.order - b.order);
       const idx = sorted.findIndex(s => s.id === id);
@@ -4095,6 +4121,7 @@
       adminDeleteApplicant,
       exportApplicantsCsv,
       adminUpdateStageField,
+      adminSaveStageDetails,
       adminMoveStage,
       adminAddStage,
       adminDeleteStage,
