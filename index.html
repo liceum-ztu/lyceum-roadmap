@@ -1444,6 +1444,7 @@
           emailBadge.textContent = `${adminGoogleUser.displayName || 'Адміністратор'} (${adminGoogleUser.email})`;
         }
         renderAdminWorkspace();
+        renderHeaderMenuState();
       } else {
         dashboard.classList.add('hidden');
         if (adminGoogleUser && !isAdminAuthorized) {
@@ -1985,12 +1986,15 @@
         }
       }
       if (!items) return;
-      if (!adminGoogleUser || isAdminAuthorized) {
+      if (!adminGoogleUser) {
         items.innerHTML = '';
         return;
       }
       items.innerHTML = '<div class="px-3 py-2 rounded-xl bg-slate-50"><p class="text-xs font-bold text-slate-800">Ви увійшли</p>' +
         '<p class="text-[11px] text-slate-500 break-all">' + escapeHtml(adminGoogleUser.email || '') + '</p></div>' +
+        (isAdminAuthorized
+          ? '<button onclick="switchAppMode(\'admin\'); closeHeaderMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-bold text-[#224D83] hover:bg-blue-50">⚙ Адмін-панель · Редагувати картки</button>'
+          : '') +
         '<button onclick="handleAdminLogout(); closeHeaderMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50">Вийти з облікового запису</button>';
     }
     document.addEventListener('click', (event) => {
