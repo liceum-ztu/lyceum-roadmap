@@ -731,7 +731,7 @@
 
   <!-- INFORMATION MODAL -->
   <div id="infoModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5" onclick="if(event.target===this) closeInfoModal()">
-    <div id="stageDetailModalCard" class="bg-white rounded-3xl w-full max-w-3xl h-[88dvh] max-h-[760px] min-h-0 flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+    <div class="bg-white rounded-3xl w-full max-w-3xl h-[88dvh] max-h-[760px] min-h-0 flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-[#224D83] text-white px-6 py-5 flex items-center justify-between gap-4 shrink-0">
         <div>
           <span class="text-xs font-bold uppercase tracking-wider text-white/75">Дорожня карта вступника 2027</span>
@@ -777,7 +777,7 @@
   <!-- MODAL 1: STAGE DETAILED INFORMATION MODAL                             -->
   <!-- ===================================================================== -->
   <div id="stageDetailModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-white rounded-3xl w-full max-w-3xl h-[88dvh] max-h-[760px] min-h-0 flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+    <div id="stageDetailModalCard" class="relative bg-white rounded-3xl w-full max-w-3xl h-[88dvh] max-h-[760px] min-h-0 flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-[#224D83] text-white px-6 py-5 flex items-center justify-between gap-4 shrink-0">
         <div>
           <div class="flex items-center gap-2">
@@ -793,6 +793,7 @@
       <div id="modalStageBody" class="flex-1 min-h-0 p-6 overflow-y-auto space-y-5 text-sm">
         <!-- Dynamic Stage Details -->
       </div>
+      <div id="modalToastContainer" class="absolute top-[76px] right-3 sm:right-4 z-[80] flex flex-col gap-2 w-[min(360px,calc(100%-24px))] pointer-events-none"></div>
 
       <div class="bg-[#F4F7FB] px-6 py-4 border-t border-slate-200 flex items-center justify-between gap-3 shrink-0">
         <button id="btnPrevStage" onclick="navigateModalStage(-1)" class="px-4 py-2 rounded-xl bg-white border border-slate-300 hover:border-[#224D83] text-xs font-bold text-[#224D83] transition">← Попередній етап</button>
@@ -1718,7 +1719,9 @@
 
     // Toast notification helper
     function showToast(message, type = 'success') {
-      const container = document.getElementById('toastContainer');
+      const stageModal = document.getElementById('stageDetailModal');
+      const modalIsOpen = stageModal && !stageModal.classList.contains('hidden');
+      const container = document.getElementById(modalIsOpen ? 'modalToastContainer' : 'toastContainer');
       const toast = document.createElement('div');
       const colors = {
         success: 'bg-[#4CAD3B] text-white',
@@ -1726,17 +1729,17 @@
         warning: 'bg-[#EE781C] text-white',
         error: 'bg-[#E53E23] text-white'
       };
-      toast.className = `${colors[type] || colors.info} pointer-events-auto px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 transform transition-all duration-300 translate-y-2 opacity-0`;
+      toast.className = `${colors[type] || colors.info} pointer-events-auto px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 transform transition-all duration-300 -translate-y-2 opacity-0`;
       toast.innerHTML = `
         <span>${escapeHtml(message)}</span>
         <button onclick="this.parentElement.remove()" class="text-white/80 hover:text-white font-bold">✕</button>
       `;
       container.appendChild(toast);
       requestAnimationFrame(() => {
-        toast.classList.remove('translate-y-2', 'opacity-0');
+        toast.classList.remove('-translate-y-2', 'opacity-0');
       });
       setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-2');
+        toast.classList.add('opacity-0', '-translate-y-2');
         setTimeout(() => toast.remove(), 300);
       }, 4500);
     }
@@ -2055,6 +2058,13 @@
       const completed = canTrack && userCompletedStages.some(id => String(id) === String(stage.id));
       const deadline = getStageDeadline(stage);
       const overdue = !!deadline && deadline.getTime() < Date.now();
+      const badge = document.getElementById('modalStageBadge');
+      if (badge) {
+        badge.textContent = overdue ? 'Прострочено' : (completed ? 'Виконано' : getStatusConfig(stage.status).label);
+        badge.className = overdue
+          ? 'px-3 py-0.5 rounded-full text-xs font-bold border bg-orange-100 text-orange-800 border-orange-300'
+          : (completed ? 'px-3 py-0.5 rounded-full text-xs font-bold border bg-green-100 text-green-800 border-green-300' : 'px-3 py-0.5 rounded-full text-xs font-bold border bg-white text-[#224D83]');
+      }
       if (card) {
         card.classList.toggle('is-stage-completed', completed && !overdue);
         card.classList.toggle('is-stage-overdue', overdue);
