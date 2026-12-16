@@ -3349,9 +3349,15 @@
               <h2 class="text-lg font-extrabold text-[#224D83]">Керування етапами дорожньої карти (Cloud Firestore)</h2>
               <p class="text-xs text-slate-500">Змінюйте назви, описи, статуси, порядок етапів, зберігайте як чернетку або додавайте нові кроки.</p>
             </div>
-            <button onclick="adminAddStage()" class="px-4 py-2.5 rounded-xl bg-[#4CAD3B] text-white font-bold text-xs hover:bg-[#3f9430]">
-              + Додати новий етап
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="roadmapJsonImportInput" type="file" accept="application/json,.json" class="hidden" onchange="importRoadmapJson(this)" />
+              <button onclick="document.getElementById('roadmapJsonImportInput').click()" class="px-4 py-2.5 rounded-xl border border-[#224D83] text-[#224D83] bg-white hover:bg-blue-50 font-bold text-xs">
+                Імпорт з JSON
+              </button>
+              <button onclick="adminAddStage()" class="px-4 py-2.5 rounded-xl bg-[#4CAD3B] text-white font-bold text-xs hover:bg-[#3f9430]">
+                + Додати новий етап
+              </button>
+            </div>
           </div>
           <div class="space-y-4">
             ${sorted.map((st, idx) => `
@@ -4075,6 +4081,65 @@
       if (ok) showToast('Контакти та параметри реєстрації збережено у Firestore!', 'success');
     }
 
+    async function importRoadmapJson(input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      if (!adminGoogleUser || !isAdminAuthorized || !db || !isFirebaseActive) {
+        showToast('Для імпорту увійдіть як адміністратор і дочекайтеся підключення Firestore.', 'warning');
+        input.value = '';
+        return;
+      }
+
+      try {
+        const parsed = JSON.parse(await file.text());
+        const stages = parsed.stages;
+        const events = parsed.calendarEvents;
+        if (!Array.isArray(stages) || !Array.isArray(events) || stages.length === 0) {
+          throw new Error('Файл має містити масиви stages та calendarEvents.');
+        }
+        const validStages = stages.every(s => s && (typeof s.id === 'string' || typeof s.id === 'number')
+          && Number.isFinite(Number(s.order)) && typeof s.title === 'string' && typeof s.published === 'boolean');
+        const validEvents = events.every(e => e && (typeof e.id === 'string' || typeof e.id === 'number')
+          && typeof e.title === 'string' && typeof e.date === 'string');
+        const unique = values => new Set(values.map(v => String(v))).size === values.length;
+        if (!validStages || !validEvents || !unique(stages.map(s => s.id)) || !unique(events.map(e => e.id))) {
+          throw new Error('Перевірте обов’язкові поля та унікальність ID етапів і подій.');
+        }
+        if (!confirm(`Імпортувати ${stages.length} етапів і ${events.length} подій календаря? Поточні етапи та події буде замінено. Інші розділи й особистий прогрес не зміняться.`)) {
+          input.value = '';
+          return;
+        }
+
+        const oldStages = [...(portalData.stages || [])];
+        const oldEvents = [...(portalData.calendarEvents || [])];
+        for (const stage of stages) {
+          await setDoc(doc(db, 'stages', String(stage.id)), stage);
+        }
+        for (const eventItem of events) {
+          await setDoc(doc(db, 'events', String(eventItem.id)), eventItem);
+        }
+        const newStageIds = new Set(stages.map(s => String(s.id)));
+        const newEventIds = new Set(events.map(e => String(e.id)));
+        for (const old of oldStages) {
+          if (!newStageIds.has(String(old.id))) await deleteDoc(doc(db, 'stages', String(old.id)));
+        }
+        for (const old of oldEvents) {
+          if (!newEventIds.has(String(old.id))) await deleteDoc(doc(db, 'events', String(old.id)));
+        }
+
+        portalData.stages = stages.map(s => ({ ...s }));
+        portalData.calendarEvents = events.map(e => ({ ...e }));
+        saveLocalFallbackData();
+        refreshActiveViews();
+        showToast('Етапи та календар успішно імпортовано з JSON у Firestore.', 'success');
+      } catch (err) {
+        console.error('JSON import failed:', err);
+        showToast('Не вдалося імпортувати JSON: ' + (err.message || err), 'error');
+      } finally {
+        input.value = '';
+      }
+    }
+
     function exportPortalBackup() {
       const json = JSON.stringify(portalData, null, 2);
       downloadTextFile(`backup_roadmap_2027_${new Date().toISOString().slice(0,10)}.json`, json);
@@ -4143,6 +4208,7 @@
       adminDeleteFaq,
       adminSaveSettings,
       exportPortalBackup,
+      importRoadmapJson,
       toggleUserStageCompleted,
       toggleCurrentModalStageCompleted,
       resetPersonalProgress,
