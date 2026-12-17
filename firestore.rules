@@ -36,13 +36,29 @@ service cloud.firestore {
 
     match /userProgress/{uid} {
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
-      allow create, update: if signedIn()
-        && request.auth.uid == uid
+      allow create, update: if (isAdmin() || (signedIn() && request.auth.uid == uid))
         && request.resource.data.uid == uid
         && request.resource.data.completedStages is list
         && request.resource.data.keys().hasOnly([
           'uid', 'completedStages', 'updatedAtMs'
         ]);
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
+    }
+
+    // Internal notifications are published only by the administrator and visible to signed-in users.
+    match /notifications/{notificationId} {
+      allow read: if signedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Each signed-in user may register and manage their own FCM browser tokens.
+    match /pushTokens/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.tokens is list
+        && request.resource.data.keys().hasOnly(['uid', 'tokens', 'updatedAtMs']);
       allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
     }
 
