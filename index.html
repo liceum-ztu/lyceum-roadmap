@@ -1771,19 +1771,24 @@
       catch (e) { return []; }
     }
 
-    function markNotificationsSeen() {
+    function markNotificationsSeen(notificationId) {
       if (!adminGoogleUser) return;
-      try { localStorage.setItem(NOTIFICATION_SEEN_KEY + '_' + adminGoogleUser.uid, JSON.stringify(userNotifications.map(n => n.id))); } catch (e) {}
+      const seen = new Set(getSeenNotificationIds());
+      if (notificationId) seen.add(notificationId);
+      else userNotifications.forEach(item => seen.add(item.id));
+      try { localStorage.setItem(NOTIFICATION_SEEN_KEY + '_' + adminGoogleUser.uid, JSON.stringify([...seen])); } catch (e) {}
       renderHeaderMenuState();
     }
 
     function handleNotificationClick(notificationId) {
       const item = userNotifications.find(n => n.id === notificationId);
-      markNotificationsSeen();
+      markNotificationsSeen(notificationId);
       closeHeaderMenu();
       if (!item) return;
-      if (item.kind === 'stage' && item.objectId) openStageModal(item.objectId);
-      else if (item.kind === 'event') showCalendarFromMenu();
+      if (item.kind === 'stage' && item.objectId) {
+        const stage = portalData.stages.find(s => String(s.id) === String(item.objectId));
+        if (stage) openStageModal(stage.id);
+      } else if (item.kind === 'event') showCalendarFromMenu();
     }
 
     async function createContentNotification(kind, action, item) {
