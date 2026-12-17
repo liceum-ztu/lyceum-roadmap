@@ -869,8 +869,10 @@
       setDoc,
       deleteDoc,
       onSnapshot,
-      collection
+      collection,
+      arrayUnion
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getMessaging, getToken, onMessage, isSupported } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-messaging.js";
 
     // =========================================================================
     // Public Firebase web configuration (lyceum-roadmap). Access control is enforced by firestore.rules.
@@ -887,6 +889,8 @@
     const STORAGE_KEY = 'ztu_lyceum_roadmap_2027_v3';
     const USER_PROGRESS_KEY = 'ztu_lyceum_user_progress_2027';
     const USER_PROGRESS_OWNER_KEY = 'ztu_lyceum_user_progress_owner_2027';
+    const FIREBASE_VAPID_KEY = 'BCp4yAeRWSIaGNJR67ccYZ137oRGALtJoloWckyZhwFyDKY5rOgtPMHCckW0q7HHPDea1i2Kgtf0ceKAb9IGBms';
+    const NOTIFICATION_SEEN_KEY = 'ztu_lyceum_notifications_seen_2027';
 
     // Default initial state strictly adhering to TЗ and information integrity (no fabricated 2027 dates)
     const defaultPortalData = {
@@ -1334,6 +1338,10 @@
     let adminUserProgress = {};
     let unsubscribeAdminUsers = null;
     let unsubscribeAdminUserProgress = null;
+    let unsubscribeUserNotifications = null;
+    let unsubscribeForegroundMessage = null;
+    let messagingInstance = null;
+    let userNotifications = [];
     let editingEventId = null;
     let editingNewsId = null;
     let deferredInstallPrompt = null;
@@ -1484,7 +1492,13 @@
             }
           }
 
-          if (user) await syncSignedInUser(user);
+          if (unsubscribeUserNotifications) { unsubscribeUserNotifications(); unsubscribeUserNotifications = null; }
+          userNotifications = [];
+          if (user) {
+            await syncSignedInUser(user);
+            subscribeToUserNotifications();
+            initializeForegroundPushMessages();
+          }
           updateAdminAuthUI();
           renderHeaderMenuState();
           renderAllPublicSections();
@@ -1740,6 +1754,112 @@
         console.error('User progress snapshot:', err);
         if (err.code === 'permission-denied') showToast('Немає прав на перегляд прогресу. Оновіть Firestore Rules.', 'error');
       });
+    }
+
+    function subscribeToUserNotifications() {
+      if (!db || !adminGoogleUser) return;
+      if (unsubscribeUserNotifications) unsubscribeUserNotifications();
+      unsubscribeUserNotifications = onSnapshot(collection(db, 'notifications'), snapshot => {
+        userNotifications = snapshot.docs.map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+        renderHeaderMenuState();
+      }, err => console.warn('Notifications listener:', err.code || err));
+    }
+
+    function getSeenNotificationIds() {
+      try { return JSON.parse(localStorage.getItem(NOTIFICATION_SEEN_KEY + '_' + (adminGoogleUser?.uid || 'guest')) || '[]'); }
+      catch (e) { return []; }
+    }
+
+    function markNotificationsSeen() {
+      if (!adminGoogleUser) return;
+      try { localStorage.setItem(NOTIFICATION_SEEN_KEY + '_' + adminGoogleUser.uid, JSON.stringify(userNotifications.map(n => n.id))); } catch (e) {}
+      renderHeaderMenuState();
+    }
+
+    function handleNotificationClick(notificationId) {
+      const item = userNotifications.find(n => n.id === notificationId);
+      markNotificationsSeen();
+      closeHeaderMenu();
+      if (!item) return;
+      if (item.kind === 'stage' && item.objectId) openStageModal(item.objectId);
+      else if (item.kind === 'event') showCalendarFromMenu();
+    }
+
+    async function createContentNotification(kind, action, item) {
+      if (!db || !isFirebaseActive || !isAdminAuthorized) return;
+      const title = String(item.title || (kind === 'stage' ? 'Етап дорожньої карти' : 'Подія календаря'));
+      const notification = {
+        kind, action, objectId: String(item.id),
+        title: action === 'new' ? 'Нова публікація: ' + title : 'Оновлено: ' + title,
+        body: kind === 'stage'
+          ? String(item.shortDesc || item.details?.intro || 'Перегляньте оновлену інформацію етапу.')
+          : String(item.description || 'Перегляньте оновлену подію календаря.'),
+        createdAtMs: Date.now(),
+        createdBy: adminGoogleUser.uid,
+        url: kind === 'event' ? window.location.origin + window.location.pathname + '?view=calendar' : window.location.origin + window.location.pathname
+      };
+      try { await setDoc(doc(collection(db, 'notifications')), notification); }
+      catch (err) { console.error('Notification create failed:', err); showToast('Контент збережено, але сповіщення не створено. Перевірте Firestore Rules.', 'warning'); }
+    }
+
+    function contentTextChanged(kind, before, after) {
+      const fields = kind === 'stage'
+        ? ['title', 'shortDesc', 'dateLabel', 'details']
+        : ['title', 'date', 'time', 'category', 'description'];
+      return fields.some(field => JSON.stringify(before?.[field] ?? null) !== JSON.stringify(after?.[field] ?? null));
+    }
+
+    async function enablePushNotifications() {
+      if (!adminGoogleUser || !db) { showToast('Увійдіть через Google, щоб увімкнути push-сповіщення.', 'warning'); return; }
+      if (!('Notification' in window) || !('serviceWorker' in navigator)) { showToast('Цей браузер не підтримує push-сповіщення.', 'warning'); return; }
+      try {
+        if (!(await isSupported())) throw new Error('Firebase Messaging не підтримується цим браузером.');
+        const permission = await Notification.requestPermission();
+        if (permission !== 'granted') { showToast('Дозвіл на сповіщення не надано.', 'warning'); return; }
+        const registration = await navigator.serviceWorker.register('./firebase-messaging-sw.js');
+        messagingInstance = messagingInstance || getMessaging();
+        const token = await getToken(messagingInstance, { vapidKey: FIREBASE_VAPID_KEY, serviceWorkerRegistration: registration });
+        if (!token) throw new Error('FCM не повернув токен пристрою.');
+        await setDoc(doc(db, 'pushTokens', adminGoogleUser.uid), { uid: adminGoogleUser.uid, tokens: arrayUnion(token), updatedAtMs: Date.now() }, { merge: true });
+        showToast('Push-сповіщення увімкнено для цього браузера.', 'success');
+      } catch (err) {
+        console.error('Push setup failed:', err);
+        showToast('Не вдалося увімкнути push: ' + (err.message || err), 'error');
+      }
+    }
+
+    async function initializeForegroundPushMessages() {
+      try {
+        if (!('Notification' in window) || Notification.permission !== 'granted' || !(await isSupported())) return;
+        messagingInstance = messagingInstance || getMessaging();
+        if (unsubscribeForegroundMessage) return;
+        unsubscribeForegroundMessage = onMessage(messagingInstance, payload => {
+          showToast((payload.data?.title || 'Оновлення дорожньої карти') + ' — ' + (payload.data?.body || 'Є нова інформація на сайті ліцею.'), 'info');
+        });
+      } catch (err) { console.warn('Foreground messaging unavailable:', err); }
+    }
+
+    async function adminBulkToggleStage(stageId) {
+      if (!isAdminAuthorized || !db) return;
+      if (!adminUsers.length) { showToast('Немає користувачів для оновлення.', 'warning'); return; }
+      const id = String(stageId);
+      const allCompleted = adminUsers.every(user => (adminUserProgress[user.uid]?.completedStages || []).some(value => String(value) === id));
+      const action = allCompleted ? 'зняти' : 'встановити';
+      if (!window.confirm('Підтвердити дію: ' + action + ' проходження цього етапу для всіх ' + adminUsers.length + ' користувачів?')) return;
+      try {
+        for (const user of adminUsers) {
+          const current = [...(adminUserProgress[user.uid]?.completedStages || [])];
+          const next = allCompleted ? current.filter(value => String(value) !== id) : (current.some(value => String(value) === id) ? current : [...current, stageId]);
+          await setDoc(doc(db, 'userProgress', user.uid), { uid: user.uid, completedStages: next, updatedAtMs: Date.now() }, { merge: true });
+          adminUserProgress[user.uid] = { ...(adminUserProgress[user.uid] || {}), uid: user.uid, completedStages: next, updatedAtMs: Date.now() };
+        }
+        renderAdminWorkspace();
+        showToast(allCompleted ? 'Етап знято у всіх користувачів.' : 'Етап встановлено всім користувачам.', 'success');
+      } catch (err) {
+        console.error('Bulk progress update failed:', err);
+        showToast('Не вдалося оновити прогрес усіх користувачів. Перевірте Firestore Rules.', 'error');
+      }
     }
 
     function refreshActiveViews() {
@@ -2087,14 +2207,31 @@
           button.innerHTML = '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
           button.classList.remove('has-avatar');
         }
+        const seenIds = new Set(getSeenNotificationIds());
+        const unreadCount = userNotifications.filter(n => !seenIds.has(n.id)).length;
+        if (adminGoogleUser && unreadCount) {
+          button.style.position = 'relative';
+          button.insertAdjacentHTML('beforeend', '<span class="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[#E53E23] text-white text-[9px] font-extrabold flex items-center justify-center">' + Math.min(unreadCount, 99) + '</span>');
+        }
       }
       if (!items) return;
       if (!adminGoogleUser) {
         items.innerHTML = '';
         return;
       }
+      const seen = new Set(getSeenNotificationIds());
+      const unread = userNotifications.filter(n => !seen.has(n.id));
+      const notificationsHtml = '<div class="mt-2 border-t border-slate-200 pt-2">' +
+        '<div class="flex items-center justify-between px-2 mb-1"><span class="text-xs font-extrabold text-slate-700">Сповіщення' + (unread.length ? ' · ' + unread.length : '') + '</span>' +
+        (unread.length ? '<button onclick="markNotificationsSeen()" class="text-[10px] font-bold text-[#224D83]">Прочитати всі</button>' : '') + '</div>' +
+        (userNotifications.length ? userNotifications.slice(0, 5).map(n =>
+          '<button onclick="handleNotificationClick(\'' + escapeHtml(n.id) + '\')" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 ' + (seen.has(n.id) ? 'opacity-70' : 'bg-orange-50') + '">' +
+          '<span class="block text-[11px] font-extrabold text-slate-800">' + escapeHtml(n.title || 'Оновлення') + '</span>' +
+          '<span class="block text-[10px] text-slate-500 mt-0.5">' + escapeHtml(n.body || '') + '</span></button>'
+        ).join('') : '<p class="px-2 py-2 text-[10px] text-slate-500">Поки немає сповіщень.</p>') +
+        '<button onclick="enablePushNotifications()" class="w-full mt-1 px-2.5 py-2 rounded-lg border border-[#EE781C]/30 bg-orange-50 text-[#B45309] text-[11px] font-extrabold">Увімкнути push-сповіщення</button></div>';
       items.innerHTML = '<div class="px-3 py-2 rounded-xl bg-slate-50"><p class="text-xs font-bold text-slate-800">Ви увійшли</p>' +
-        '<p class="text-[11px] text-slate-500 break-all">' + escapeHtml(adminGoogleUser.email || '') + '</p></div>' +
+        '<p class="text-[11px] text-slate-500 break-all">' + escapeHtml(adminGoogleUser.email || '') + '</p></div>' + notificationsHtml +
         (isAdminAuthorized
           ? '<button onclick="switchAppMode(\'admin\'); closeHeaderMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-bold text-[#224D83] hover:bg-blue-50">⚙ Адмін-панель · Редагувати картки</button>'
           : '') +
@@ -3464,7 +3601,7 @@
                   <tr>
                     <th class="p-3 font-extrabold">Користувач</th>
                     <th class="p-3 font-extrabold">Останній вхід</th>
-                    ${stages.map((stage, index) => `<th class="p-3 text-center font-extrabold" title="${escapeHtml(stage.title)}">Е${index + 1}</th>`).join('')}
+                    ${stages.map((stage, index) => `<th class="p-3 text-center font-extrabold cursor-pointer hover:bg-orange-100 hover:text-[#B45309] transition" title="Натисніть, щоб встановити або зняти етап для всіх користувачів: ${escapeHtml(stage.title)}" onclick="adminBulkToggleStage('${escapeHtml(String(stage.id))}')">Е${index + 1}</th>`).join('')}
                     <th class="p-3 text-right font-extrabold">Прогрес</th>
                   </tr>
                 </thead>
@@ -3967,23 +4104,30 @@
     }
 
     async function adminUpdateStageField(id, field, value) {
-      const stage = portalData.stages.find(s => s.id === id);
+      const stage = portalData.stages.find(s => String(s.id) === String(id));
       if (stage) {
+        const before = JSON.parse(JSON.stringify(stage));
         stage[field] = value;
         const ok = await persistDocToCloud('stages', stage.id, stage);
-        if (ok) showToast('Зміни етапу збережено у Firestore', 'success');
+        if (ok) {
+          if (field === 'published' && value === true && before.published !== true) await createContentNotification('stage', 'new', stage);
+          else if (stage.published === true && before.published === true && contentTextChanged('stage', before, stage)) await createContentNotification('stage', 'updated', stage);
+          showToast('Зміни етапу збережено у Firestore', 'success');
+        }
       }
     }
 
     async function adminSaveStageDetails(id) {
       const stage = portalData.stages.find(s => String(s.id) === String(id));
       if (!stage) return;
+      const before = JSON.parse(JSON.stringify(stage));
       const intro = document.getElementById(`stageIntro_${id}`)?.value.trim() || '';
       const highlightsRaw = document.getElementById(`stageHighlights_${id}`)?.value || '';
       stage.details = { ...(stage.details || {}), intro,
         highlights: highlightsRaw.split('\n').map(line => line.trim()).filter(Boolean) };
       const ok = await persistDocToCloud('stages', stage.id, stage);
       if (ok) {
+        if (stage.published === true && before.published === true && contentTextChanged('stage', before, stage)) await createContentNotification('stage', 'updated', stage);
         renderAllPublicSections();
         showToast('Детальний текст етапу збережено', 'success');
       }
@@ -4019,6 +4163,7 @@
       const ok = await persistDocToCloud('stages', newStage.id, newStage);
       if (ok) {
         portalData.stages.push(newStage);
+        if (newStage.published === true) await createContentNotification('stage', 'new', newStage);
         renderAdminWorkspace();
         showToast('Новий етап додано', 'success');
       }
@@ -4050,9 +4195,12 @@
       if (editingEventId) {
         const idx = portalData.calendarEvents.findIndex(ev => ev.id === editingEventId);
         if (idx !== -1) {
+          const before = JSON.parse(JSON.stringify(portalData.calendarEvents[idx]));
           const updated = { ...portalData.calendarEvents[idx], title, date, time, category, stageId, pubStatus, description };
           const ok = await persistDocToCloud('events', editingEventId, updated);
           if (ok) {
+            if (updated.pubStatus === 'published' && before.pubStatus !== 'published') await createContentNotification('event', 'new', updated);
+            else if (updated.pubStatus === 'published' && before.pubStatus === 'published' && contentTextChanged('event', before, updated)) await createContentNotification('event', 'updated', updated);
             portalData.calendarEvents[idx] = updated;
             showToast('Подію календаря оновлено у Firestore!', 'success');
           }
@@ -4063,6 +4211,7 @@
         const ok = await persistDocToCloud('events', newEv.id, newEv);
         if (ok) {
           portalData.calendarEvents.push(newEv);
+          if (newEv.pubStatus === 'published') await createContentNotification('event', 'new', newEv);
           showToast('Нову подію додано до календаря!', 'success');
         }
       }
@@ -4363,6 +4512,10 @@
       switchAdminTab,
       renderAdminWorkspace,
       subscribeToAdminUsersAndProgress,
+      markNotificationsSeen,
+      handleNotificationClick,
+      enablePushNotifications,
+      adminBulkToggleStage,
       adminUpdateApplicantStatus,
       adminDeleteApplicant,
       exportApplicantsCsv,
