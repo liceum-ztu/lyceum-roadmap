@@ -21,6 +21,31 @@ service cloud.firestore {
       allow write: if collectionName in ['stages', 'events', 'news', 'profiles', 'prep', 'documents', 'faq'] && isAdmin();
     }
 
+    // A signed-in user may manage only their own profile and progress.
+    // The administrator may read all records for the admin progress dashboard.
+    match /userProfiles/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'photoURL', 'createdAtMs', 'lastSeenAtMs'
+        ]);
+      allow delete: if isAdmin();
+    }
+
+    match /userProgress/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.completedStages is list
+        && request.resource.data.keys().hasOnly([
+          'uid', 'completedStages', 'updatedAtMs'
+        ]);
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
+    }
+
     match /applicants/{applicantId} {
       allow create: if request.resource.data.keys().hasAll([
           'id', 'fullName', 'school', 'profile', 'phone', 'email', 'status', 'submittedAt', 'createdAtMs'
