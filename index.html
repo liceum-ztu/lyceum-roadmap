@@ -1332,6 +1332,8 @@
     let currentAdminTab = 'applicants';
     let adminUsers = [];
     let adminUserProgress = {};
+    let unsubscribeAdminUsers = null;
+    let unsubscribeAdminUserProgress = null;
     let editingEventId = null;
     let editingNewsId = null;
     let deferredInstallPrompt = null;
@@ -1716,14 +1718,21 @@
 
     function subscribeToAdminUsersAndProgress() {
       if (!db || !adminGoogleUser || !isAdminAuthorized) return;
-      onSnapshot(collection(db, 'userProfiles'), (snapshot) => {
+
+      // Keep exactly one live listener per collection. Reopening the tab refreshes
+      // the initial snapshot without accumulating duplicate subscriptions.
+      if (unsubscribeAdminUsers) unsubscribeAdminUsers();
+      if (unsubscribeAdminUserProgress) unsubscribeAdminUserProgress();
+
+      unsubscribeAdminUsers = onSnapshot(collection(db, 'userProfiles'), (snapshot) => {
         adminUsers = snapshot.docs.map(d => ({ uid: d.id, ...d.data() }));
         if (currentAdminTab === 'users') renderAdminWorkspace();
       }, (err) => {
         console.error('Users snapshot:', err);
         if (err.code === 'permission-denied') showToast('Немає прав на перегляд користувачів. Оновіть Firestore Rules.', 'error');
       });
-      onSnapshot(collection(db, 'userProgress'), (snapshot) => {
+
+      unsubscribeAdminUserProgress = onSnapshot(collection(db, 'userProgress'), (snapshot) => {
         adminUserProgress = {};
         snapshot.docs.forEach(d => { adminUserProgress[d.id] = d.data(); });
         if (currentAdminTab === 'users') renderAdminWorkspace();
@@ -3368,6 +3377,7 @@
       if (activeBtn) {
         activeBtn.className = 'admin-tab-btn px-3.5 py-2.5 rounded-xl text-xs font-bold transition bg-[#224D83] text-white';
       }
+      if (tab === 'users') subscribeToAdminUsersAndProgress();
       renderAdminWorkspace();
     }
 
