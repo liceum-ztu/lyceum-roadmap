@@ -886,6 +886,7 @@
 
     const STORAGE_KEY = 'ztu_lyceum_roadmap_2027_v3';
     const USER_PROGRESS_KEY = 'ztu_lyceum_user_progress_2027';
+    const USER_PROGRESS_OWNER_KEY = 'ztu_lyceum_user_progress_owner_2027';
 
     // Default initial state strictly adhering to TЗ and information integrity (no fabricated 2027 dates)
     const defaultPortalData = {
@@ -1369,6 +1370,7 @@
     function saveUserProgress() {
       try {
         localStorage.setItem(USER_PROGRESS_KEY, JSON.stringify(userCompletedStages));
+        if (adminGoogleUser) localStorage.setItem(USER_PROGRESS_OWNER_KEY, adminGoogleUser.uid);
       } catch (e) {}
       if (adminGoogleUser && db && isFirebaseActive) {
         setDoc(doc(db, 'userProgress', adminGoogleUser.uid), {
@@ -1404,14 +1406,25 @@
         if (progressSnap.exists()) {
           const cloudStages = progressSnap.data().completedStages;
           userCompletedStages = Array.isArray(cloudStages) ? cloudStages : [];
-          try { localStorage.setItem(USER_PROGRESS_KEY, JSON.stringify(userCompletedStages)); } catch (e) {}
+          try {
+            localStorage.setItem(USER_PROGRESS_KEY, JSON.stringify(userCompletedStages));
+            localStorage.setItem(USER_PROGRESS_OWNER_KEY, user.uid);
+          } catch (e) {}
         } else {
-          // Migrate this browser's existing local progress to the user's cloud profile once.
+          // Migrate legacy local progress only when this browser has no recorded owner,
+          // or when the same Google account previously owned the local progress.
+          let localOwner = '';
+          try { localOwner = localStorage.getItem(USER_PROGRESS_OWNER_KEY) || ''; } catch (e) {}
+          if (localOwner && localOwner !== user.uid) userCompletedStages = [];
           await setDoc(progressRef, {
             uid: user.uid,
             completedStages: [...userCompletedStages],
             updatedAtMs: now
           }, { merge: true });
+          try {
+            localStorage.setItem(USER_PROGRESS_KEY, JSON.stringify(userCompletedStages));
+            localStorage.setItem(USER_PROGRESS_OWNER_KEY, user.uid);
+          } catch (e) {}
         }
         renderRoadmap();
         renderPwaTrackerView();
