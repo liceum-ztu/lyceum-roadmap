@@ -3574,6 +3574,19 @@
 
     function renderAdminWorkspace() {
       const ws = document.getElementById('adminWorkspace');
+      if (ws && !ws.dataset.autosaveReady) {
+        ws.dataset.autosaveReady='1';
+        const handleAutoSave = e => {
+          const el=e.target;
+          if(el.matches('[data-autosave-collection]')) queueAdminFieldSave(el.dataset.autosaveCollection,el.dataset.autosaveId,el.dataset.autosaveField,el.type==='checkbox'?el.checked:el.value);
+          if(el.matches('[data-stage-detail-field]') || el.matches('[data-stage-link]')) queueStageDetailsSave(el.closest('[id^="stageEditor_"]')?.id?.replace('stageEditor_',''));
+          if(el.matches('[data-autosave-setting]')) queueSettingsAutosave();
+          const form=el.closest('form[data-autosave-kind]');
+          if(form) queueAdminFormAutosave(form);
+        };
+        ws.addEventListener('input',handleAutoSave);
+        ws.addEventListener('change',handleAutoSave);
+      }
       if (ws && !ws.dataset.sortableReady) { ws.dataset.sortableReady='1';
         let pointerDrag=null;
         ws.addEventListener('pointerdown',e=>{const handle=e.target.closest('.admin-drag-handle'),card=e.target.closest('[data-sortable-id]');if(!handle||!card)return;pointerDrag={collection:card.dataset.sortableCollection,id:card.dataset.sortableId,pointerId:e.pointerId};handle.setPointerCapture?.(e.pointerId);card.classList.add('opacity-50');});
@@ -3744,11 +3757,11 @@
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div>
                     <label class="block text-[11px] font-bold text-slate-600 mb-1">Назва етапу</label>
-                    <input type="text" value="${escapeHtml(st.title)}" onchange="adminUpdateStageField(${st.id}, 'title', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold bg-white" />
+                    <input type="text" value="${escapeHtml(st.title)}" data-autosave-collection="stages" data-autosave-id="${escapeHtml(st.id)}" data-autosave-field="title" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold bg-white" />
                   </div>
                   <div>
                     <label class="block text-[11px] font-bold text-slate-600 mb-1">Статус виконання</label>
-                    <select onchange="adminUpdateStageField(${st.id}, 'status', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold bg-white">
+                    <select data-autosave-collection="stages" data-autosave-id="${escapeHtml(st.id)}" data-autosave-field="status" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold bg-white">
                       <option value="completed" ${st.status === 'completed' ? 'selected' : ''}>Завершено (зелений)</option>
                       <option value="active" ${st.status === 'active' ? 'selected' : ''}>Триває (помаранчевий)</option>
                       <option value="planned" ${st.status === 'planned' ? 'selected' : ''}>Заплановано (синій)</option>
@@ -3757,22 +3770,22 @@
                   </div>
                   <div>
                     <label class="block text-[11px] font-bold text-slate-600 mb-1">Термін / мітка дати</label>
-                    <input type="text" value="${escapeHtml(st.dateLabel || '')}" onchange="adminUpdateStageField(${st.id}, 'dateLabel', this.value)" placeholder="Інформація готується" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white" />
+                    <input type="text" value="${escapeHtml(st.dateLabel || '')}" data-autosave-collection="stages" data-autosave-id="${escapeHtml(st.id)}" data-autosave-field="dateLabel" placeholder="Інформація готується" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white" />
                   </div>
                 </div>
 
                 <div>
                   <label class="block text-[11px] font-bold text-slate-600 mb-1">Короткий опис картки</label>
-                  <input type="text" value="${escapeHtml(st.shortDesc)}" onchange="adminUpdateStageField(${st.id}, 'shortDesc', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white" />
+                  <input type="text" value="${escapeHtml(st.shortDesc)}" data-autosave-collection="stages" data-autosave-id="${escapeHtml(st.id)}" data-autosave-field="shortDesc" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white" />
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div>
                     <label class="block text-[11px] font-bold text-slate-600 mb-1">Вступний текст у вікні «Детальніше»</label>
-                    <textarea id="stageIntro_${st.id}" rows="5" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">${escapeHtml(st.details?.intro || '')}</textarea>
+                    <textarea id="stageIntro_${st.id}" data-stage-detail-field="intro" rows="5" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">${escapeHtml(st.details?.intro || '')}</textarea>
                   </div>
                   <div>
                     <label class="block text-[11px] font-bold text-slate-600 mb-1">Основні пункти (кожен з нового рядка)</label>
-                    <textarea id="stageHighlights_${st.id}" rows="5" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">${escapeHtml((st.details?.highlights || []).join('\n'))}</textarea>
+                    <textarea id="stageHighlights_${st.id}" data-stage-detail-field="highlights" rows="5" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">${escapeHtml((st.details?.highlights || []).join('\n'))}</textarea>
                   </div>
                 </div>
                 <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-4 text-left">
@@ -3781,7 +3794,7 @@
                   <div><p class="text-xs font-bold text-slate-700 mb-2">Матеріали для підготовки</p><div class="grid grid-cols-1 md:grid-cols-2 gap-2">${portalData.prepMaterials.filter(x=>x.published).map(x=>`<label class="flex items-start gap-2 p-2 rounded-lg bg-[#F4F7FB] text-xs text-left"><input type="checkbox" data-stage-link="prepIds" value="${escapeHtml(x.id)}" ${(st.details?.prepIds||[]).some(id=>String(id)===String(x.id))?'checked':''} class="mt-0.5"/><span><b>${escapeHtml(x.title)}</b><span class="block text-slate-500">${escapeHtml(x.subject||'Матеріал')}</span></span></label>`).join('') || '<p class="text-xs text-slate-400">Немає опублікованих матеріалів.</p>'}</div></div>
                   <div><p class="text-xs font-bold text-slate-700 mb-2">FAQ — запитання та відповіді</p><div class="grid grid-cols-1 md:grid-cols-2 gap-2">${portalData.faqs.filter(x=>x.published).map(x=>`<label class="flex items-start gap-2 p-2 rounded-lg bg-[#F4F7FB] text-xs text-left"><input type="checkbox" data-stage-link="faqIds" value="${escapeHtml(x.id)}" ${(st.details?.faqIds||[]).some(id=>String(id)===String(x.id))?'checked':''} class="mt-0.5"/><span><b>${escapeHtml(x.question)}</b><span class="block text-slate-500">${escapeHtml(x.category||'FAQ')}</span></span></label>`).join('') || '<p class="text-xs text-slate-400">Немає опублікованих запитань.</p>'}</div></div>
                 </div>
-                <div class="flex justify-end"><button onclick="adminSaveStageDetails(${st.id})" class="px-4 py-2 rounded-xl bg-[#224D83] hover:bg-[#193963] text-white text-xs font-bold">Зберегти етап і прив’язки матеріалів</button></div>
+                <p class="text-[11px] text-slate-500 text-right">Зміни зберігаються автоматично</p>
               </div>
             `).join('')}
           </div>
@@ -3797,7 +3810,7 @@
             ${editingEv ? `<button onclick="editingEventId = null; renderAdminWorkspace();" class="px-3 py-1.5 rounded-xl bg-slate-200 text-slate-700 text-xs font-bold">Скасувати редагування</button>` : ''}
           </div>
 
-          <form onsubmit="adminSaveCalendarEvent(event)" class="bg-[#F4F7FB] p-4 sm:p-5 rounded-2xl border ${editingEv ? 'border-[#EE781C]' : 'border-slate-200'} space-y-3 mb-6">
+          <form onsubmit="adminSaveCalendarEvent(event)" ${editingEv ? 'data-autosave-kind="event" data-autosave-id="'+escapeHtml(editingEv.id)+'"' : ''} class="bg-[#F4F7FB] p-4 sm:p-5 rounded-2xl border ${editingEv ? 'border-[#EE781C]' : 'border-slate-200'} space-y-3 mb-6">
             <p class="text-xs font-extrabold uppercase tracking-wider ${editingEv ? 'text-[#EE781C]' : 'text-[#224D83]'}">
               ${editingEv ? 'Редагування події календаря' : '+ Додати нову подію календаря'}
             </p>
@@ -3847,9 +3860,7 @@
             </div>
 
             <div class="flex justify-end">
-              <button type="submit" class="px-5 py-2.5 rounded-xl ${editingEv ? 'bg-[#EE781C] hover:bg-[#d96912]' : 'bg-[#4CAD3B] hover:bg-[#3f9430]'} text-white font-bold text-xs shadow-sm">
-                ${editingEv ? 'Зберегти зміни події' : 'Опублікувати подію у Firestore'}
-              </button>
+              ${editingEv ? '<span class="text-[11px] text-slate-500">Зміни події зберігаються автоматично.</span>' : '<button type="submit" class="px-5 py-2.5 rounded-xl bg-[#4CAD3B] hover:bg-[#3f9430] text-white font-bold text-xs shadow-sm">Опублікувати подію у Firestore</button>'}
             </div>
           </form>
 
@@ -3893,7 +3904,7 @@
             ${editingN ? `<button onclick="editingNewsId = null; renderAdminWorkspace();" class="px-3 py-1.5 rounded-xl bg-slate-200 text-slate-700 text-xs font-bold">Скасувати редагування</button>` : ''}
           </div>
 
-          <form onsubmit="adminSaveNews(event)" class="bg-[#F4F7FB] p-4 sm:p-5 rounded-2xl border ${editingN ? 'border-[#EE781C]' : 'border-slate-200'} space-y-3 mb-6">
+          <form onsubmit="adminSaveNews(event)" ${editingN ? 'data-autosave-kind="news" data-autosave-id="'+escapeHtml(editingN.id)+'"' : ''} class="bg-[#F4F7FB] p-4 sm:p-5 rounded-2xl border ${editingN ? 'border-[#EE781C]' : 'border-slate-200'} space-y-3 mb-6">
             <p class="text-xs font-extrabold uppercase tracking-wider ${editingN ? 'text-[#EE781C]' : 'text-[#224D83]'}">
               ${editingN ? 'Редагування новини / оголошення' : '+ Створити нове оголошення'}
             </p>
@@ -3932,9 +3943,7 @@
                 <span>Опублікувати на сайті (якщо знято — зберегти як чернетку)</span>
               </label>
 
-              <button type="submit" class="px-5 py-2.5 rounded-xl ${editingN ? 'bg-[#EE781C] hover:bg-[#d96912]' : 'bg-[#4CAD3B] hover:bg-[#3f9430]'} text-white font-bold text-xs shadow-sm">
-                ${editingN ? 'Зберегти зміни новини' : 'Опублікувати новину у Firestore'}
-              </button>
+              ${editingN ? '<span class="text-[11px] text-slate-500">Зміни новини зберігаються автоматично.</span>' : '<button type="submit" class="px-5 py-2.5 rounded-xl bg-[#4CAD3B] hover:bg-[#3f9430] text-white font-bold text-xs shadow-sm">Опублікувати новину у Firestore</button>'}
             </div>
           </form>
 
@@ -3970,20 +3979,20 @@
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div>
                     <label class="block text-[11px] font-bold text-slate-600 mb-1">Назва профілю</label>
-                    <input type="text" value="${escapeHtml(p.name)}" onchange="adminUpdateProfile('${p.id}', 'name', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white" />
+                    <input type="text" value="${escapeHtml(p.name)}" data-autosave-collection="profiles" data-autosave-id="${escapeHtml(p.id)}" data-autosave-field="name" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white" />
                   </div>
                   <div>
                     <label class="block text-[11px] font-bold text-slate-600 mb-1">Кількість місць 2027</label>
-                    <input type="text" value="${escapeHtml(p.quota2027)}" onchange="adminUpdateProfile('${p.id}', 'quota2027', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+                    <input type="text" value="${escapeHtml(p.quota2027)}" data-autosave-collection="profiles" data-autosave-id="${escapeHtml(p.id)}" data-autosave-field="quota2027" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
                   </div>
                   <div>
                     <label class="block text-[11px] font-bold text-slate-600 mb-1">Профільні предмети (через кому)</label>
-                    <input type="text" value="${escapeHtml((p.subjects || []).join(', '))}" onchange="adminUpdateProfileSubjects('${p.id}', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+                    <input type="text" value="${escapeHtml((p.subjects || []).join(', '))}" data-autosave-collection="profiles" data-autosave-id="${escapeHtml(p.id)}" data-autosave-field="subjects" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
                   </div>
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold text-slate-600 mb-1">Опис профілю</label>
-                  <textarea rows="2" onchange="adminUpdateProfile('${p.id}', 'description', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">${escapeHtml(p.description)}</textarea>
+                  <textarea rows="2" data-autosave-collection="profiles" data-autosave-id="${escapeHtml(p.id)}" data-autosave-field="description" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">${escapeHtml(p.description)}</textarea>
                 </div>
               </div>
             `).join('')}
@@ -4091,55 +4100,117 @@
         const s = portalData.settings;
         ws.innerHTML = `
           <h2 class="text-lg font-extrabold text-[#224D83] mb-4">Контактні дані та налаштування форми реєстрації</h2>
-          <form onsubmit="adminSaveSettings(event)" class="space-y-4">
+          <form onsubmit="event.preventDefault()" class="space-y-4">
             <div class="p-4 rounded-2xl bg-[#F4F7FB] border border-slate-200 space-y-3">
               <h3 class="font-bold text-sm text-[#224D83]">Налаштування кнопки «Зареєструватися»</h3>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
                   <label class="block text-[11px] font-bold text-slate-600 mb-1">Режим роботи форми реєстрації</label>
-                  <select id="setRegMode" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                  <select id="setRegMode" data-autosave-setting="1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
                     <option value="builtin" ${s.registrationMode === 'builtin' ? 'selected' : ''}>Вбудована захищена форма порталу (запис у Firestore)</option>
                     <option value="external" ${s.registrationMode === 'external' ? 'selected' : ''}>Перехід за зовнішнім посиланням (Google Forms / кабінет)</option>
                   </select>
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold text-slate-600 mb-1">Посилання на зовнішню форму</label>
-                  <input type="url" id="setExtUrl" value="${escapeHtml(s.externalRegistrationUrl)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+                  <input type="url" id="setExtUrl" data-autosave-setting="1" value="${escapeHtml(s.externalRegistrationUrl)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
                 </div>
               </div>
               <div>
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Статус реєстрації у вікні форми</label>
-                <input type="text" id="setRegStatus" value="${escapeHtml(s.registrationStatusText)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+                <input type="text" id="setRegStatus" data-autosave-setting="1" value="${escapeHtml(s.registrationStatusText)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
               </div>
               <div>
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Доступ адміністраторам надається через документи admins/{uid} у Firestore</label>
-                <input type="text" id="setAdminEmails" value="${escapeHtml(s.adminEmails || '')}" placeholder="admin1@gmail.com, admin2@ztu.edu.ua" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+                <input type="text" id="setAdminEmails" data-autosave-setting="1" value="${escapeHtml(s.adminEmails || '')}" placeholder="admin1@gmail.com, admin2@ztu.edu.ua" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
               </div>
             </div>
 
             <div class="p-4 rounded-2xl bg-[#F4F7FB] border border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Адреса закладу</label>
-                <input type="text" id="setAddress" value="${escapeHtml(s.address)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+                <input type="text" id="setAddress" data-autosave-setting="1" value="${escapeHtml(s.address)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
               </div>
               <div>
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Телефони приймальної комісії</label>
-                <input type="text" id="setPhone" value="${escapeHtml(s.phone)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+                <input type="text" id="setPhone" data-autosave-setting="1" value="${escapeHtml(s.phone)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
               </div>
               <div>
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Електронна пошта</label>
-                <input type="email" id="setEmail" value="${escapeHtml(s.email)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+                <input type="email" id="setEmail" data-autosave-setting="1" value="${escapeHtml(s.email)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
               </div>
               <div>
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Графік роботи</label>
-                <input type="text" id="setWorkHours" value="${escapeHtml(s.workHours)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+                <input type="text" id="setWorkHours" data-autosave-setting="1" value="${escapeHtml(s.workHours)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
               </div>
             </div>
 
-            <button type="submit" class="px-6 py-3 rounded-xl bg-[#224D83] text-white font-bold text-xs sm:text-sm">Зберегти налаштування у Firestore</button>
+            <p class="text-[11px] text-slate-500">Налаштування зберігаються автоматично після зміни.</p>
           </form>
         `;
       }
+    }
+
+    const adminAutosaveTimers = new Map();
+    function queueAdminDebounce(key, task, delay=650) {
+      clearTimeout(adminAutosaveTimers.get(key));
+      const timer=setTimeout(()=>{adminAutosaveTimers.delete(key);task();},delay);
+      adminAutosaveTimers.set(key,timer);
+    }
+    async function queueAdminFieldSave(collectionName,id,field,value) {
+      const prop={stages:'stages',profiles:'profiles'}[collectionName];
+      const item=prop && (portalData[prop]||[]).find(x=>String(x.id)===String(id));
+      if(!item)return;
+      if(field==='subjects') item.subjects=String(value||'').split(',').map(x=>x.trim()).filter(Boolean);
+      else item[field]=value;
+      queueAdminDebounce(collectionName+':'+id,async()=>{
+        if(await persistDocToCloud(collectionName,id,item)){if(collectionName==='stages')renderAllPublicSections();showToast('Зміни збережено автоматично.','success');}
+      });
+    }
+    function queueStageDetailsSave(id) {
+      if(id===undefined||id===null||id==='')return;
+      const stage=portalData.stages.find(x=>String(x.id)===String(id)),editor=document.getElementById('stageEditor_'+id);
+      if(!stage||!editor)return;
+      const before=JSON.parse(JSON.stringify(stage));
+      const intro=editor.querySelector('[data-stage-detail-field="intro"]')?.value||'';
+      const highlights=editor.querySelector('[data-stage-detail-field="highlights"]')?.value||'';
+      const collect=key=>[...editor.querySelectorAll('[data-stage-link="'+key+'"]:checked')].map(x=>x.value);
+      stage.details={...(stage.details||{}),intro,highlights:highlights.split('\n').map(x=>x.trim()).filter(Boolean),documentIds:collect('documentIds'),prepIds:collect('prepIds'),faqIds:collect('faqIds')};
+      queueAdminDebounce('stage-details:'+id,async()=>{
+        if(await persistDocToCloud('stages',stage.id,stage)){if(stage.published&&before.published&&contentTextChanged('stage',before,stage))await createContentNotification('stage','updated',stage);renderAllPublicSections();showToast('Деталі етапу збережено автоматично.','success');}
+      });
+    }
+    function queueSettingsAutosave() {
+      queueAdminDebounce('settings:general',async()=>{
+        const s=portalData.settings;
+        s.registrationMode=document.getElementById('setRegMode')?.value||s.registrationMode;
+        s.externalRegistrationUrl=document.getElementById('setExtUrl')?.value.trim()||'';
+        s.registrationStatusText=document.getElementById('setRegStatus')?.value.trim()||'';
+        s.adminEmails=document.getElementById('setAdminEmails')?.value.trim()||'';
+        s.address=document.getElementById('setAddress')?.value.trim()||'';
+        s.phone=document.getElementById('setPhone')?.value.trim()||'';
+        s.email=document.getElementById('setEmail')?.value.trim()||'';
+        s.workHours=document.getElementById('setWorkHours')?.value.trim()||'';
+        if(await persistDocToCloud('settings','general',s))showToast('Налаштування збережено автоматично.','success');
+      });
+    }
+    function queueAdminFormAutosave(form) {
+      const kind=form.dataset.autosaveKind,id=form.dataset.autosaveId;if(!kind||!id)return;
+      queueAdminDebounce(kind+':'+id,async()=>{
+        if(kind==='event'){
+          const idx=portalData.calendarEvents.findIndex(x=>String(x.id)===String(id));if(idx<0)return;
+          const before=JSON.parse(JSON.stringify(portalData.calendarEvents[idx]));
+          const updated={...before,title:form.querySelector('#evFormTitle').value.trim(),date:form.querySelector('#evFormDate').value,time:form.querySelector('#evFormTime').value,category:form.querySelector('#evFormCat').value,stageId:Number(form.querySelector('#evFormStage').value),pubStatus:form.querySelector('#evFormPubStatus').value,description:form.querySelector('#evFormDesc').value.trim()};
+          if(!updated.title||!updated.description)return;
+          if(await persistDocToCloud('events',id,updated)){portalData.calendarEvents[idx]=updated;if(updated.pubStatus==='published'&&before.pubStatus!=='published')await createContentNotification('event','new',updated);else if(updated.pubStatus==='published'&&before.pubStatus==='published'&&contentTextChanged('event',before,updated))await createContentNotification('event','updated',updated);renderAllPublicSections();showToast('Подію збережено автоматично.','success');}
+        } else if(kind==='news'){
+          const idx=portalData.news.findIndex(x=>String(x.id)===String(id));if(idx<0)return;
+          const before=JSON.parse(JSON.stringify(portalData.news[idx]));
+          const updated={...before,title:form.querySelector('#newsFormTitle').value.trim(),tag:form.querySelector('#newsFormTag').value,date:form.querySelector('#newsFormDate').value.trim(),summary:form.querySelector('#newsFormSummary').value.trim(),content:form.querySelector('#newsFormContent').value.trim(),published:form.querySelector('#newsFormPublished').checked};
+          updated.urgent=updated.tag==='Важливо';if(!updated.title||!updated.content)return;
+          if(await persistDocToCloud('news',id,updated)){portalData.news[idx]=updated;renderAllPublicSections();showToast('Новину збережено автоматично.','success');}
+        }
+      });
     }
 
     // Admin CRUD Action Handlers
@@ -4639,6 +4710,9 @@
       adminUpdateApplicantStatus,
       adminDeleteApplicant,
       exportApplicantsCsv,
+      queueAdminFieldSave,
+      queueStageDetailsSave,
+      queueSettingsAutosave,
       adminUpdateStageField,
       adminSaveStageDetails,
       adminMoveStage,
