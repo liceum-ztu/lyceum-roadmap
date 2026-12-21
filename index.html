@@ -4166,11 +4166,19 @@
       const config={stages:{prop:'stages',db:'stages'},profiles:{prop:'profiles',db:'profiles'},prep:{prop:'prepMaterials',db:'prep'},documents:{prop:'documents',db:'documents'},faq:{prop:'faqs',db:'faq'} }[collectionName];
       const item=config && (portalData[config.prop]||[]).find(x=>String(x.id)===String(id));
       if(!item)return;
+      const before=JSON.parse(JSON.stringify(item));
       if(field==='subjects'||field==='topics') item[field]=String(value||'').split(',').map(x=>x.trim()).filter(Boolean);
       else item[field]=value;
       if(collectionName==='documents'&&field==='description')item.previewText=String(value||'');
       queueAdminDebounce(collectionName+':'+id,async()=>{
-        if(await persistDocToCloud(config.db,id,item)){if(collectionName==='stages'||['prep','documents','faq'].includes(collectionName))renderAllPublicSections();showToast('Зміни збережено автоматично.','success');}
+        if(await persistDocToCloud(config.db,id,item)){
+          if(collectionName==='stages'){
+            if(item.published===true&&before.published!==true)await createContentNotification('stage','new',item);
+            else if(item.published===true&&before.published===true&&contentTextChanged('stage',before,item))await createContentNotification('stage','updated',item);
+          }
+          if(collectionName==='stages'||['prep','documents','faq'].includes(collectionName))renderAllPublicSections();
+          showToast('Зміни збережено автоматично.','success');
+        }
       });
     }
     function queueStageDetailsSave(id) {
