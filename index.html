@@ -3983,7 +3983,7 @@
                   <p class="font-bold text-sm text-[#224D83]">${escapeHtml(m.title)}</p>
                   <p class="text-[11px] text-slate-500 mt-1">${escapeHtml(getMaterialUsageText('prep',m.id))}</p>
                 </div>
-                <button onclick="adminDeletePrep('${m.id}')" class="px-3 py-1.5 rounded-lg bg-[#E53E23]/10 text-[#E53E23] text-xs font-bold">Видалити</button>
+                <div class="flex gap-2 shrink-0"><button onclick="adminEditPrep('${m.id}')" class="px-3 py-1.5 rounded-lg bg-[#224D83]/10 text-[#224D83] text-xs font-bold">Редагувати</button><button onclick="adminDeletePrep('${m.id}')" class="px-3 py-1.5 rounded-lg bg-[#E53E23]/10 text-[#E53E23] text-xs font-bold">Видалити</button></div>
               </div>
             `).join('')}
           </div>
@@ -4018,7 +4018,7 @@
                   <p class="font-bold text-sm text-slate-800">${escapeHtml(doc.title)}</p>
                   <p class="text-[11px] text-slate-500 mt-1">${escapeHtml(getMaterialUsageText('doc',doc.id))}</p>
                 </div>
-                <button onclick="adminDeleteDoc('${doc.id}')" class="px-3 py-1.5 rounded-lg bg-[#E53E23]/10 text-[#E53E23] text-xs font-bold">Видалити</button>
+                <div class="flex gap-2 shrink-0"><button onclick="adminEditDoc('${doc.id}')" class="px-3 py-1.5 rounded-lg bg-[#224D83]/10 text-[#224D83] text-xs font-bold">Редагувати</button><button onclick="adminDeleteDoc('${doc.id}')" class="px-3 py-1.5 rounded-lg bg-[#E53E23]/10 text-[#E53E23] text-xs font-bold">Видалити</button></div>
               </div>
             `).join('')}
           </div>
@@ -4052,7 +4052,7 @@
                   <p class="text-xs text-slate-600 mt-1">${escapeHtml(f.answer)}</p>
                   <p class="text-[11px] text-slate-500 mt-1">${escapeHtml(getMaterialUsageText('faq',f.id))}</p>
                 </div>
-                <button onclick="adminDeleteFaq('${f.id}')" class="px-3 py-1.5 rounded-lg bg-[#E53E23]/10 text-[#E53E23] text-xs font-bold shrink-0">Видалити</button>
+                <div class="flex gap-2 shrink-0"><button onclick="adminEditFaq('${f.id}')" class="px-3 py-1.5 rounded-lg bg-[#224D83]/10 text-[#224D83] text-xs font-bold">Редагувати</button><button onclick="adminDeleteFaq('${f.id}')" class="px-3 py-1.5 rounded-lg bg-[#E53E23]/10 text-[#E53E23] text-xs font-bold">Видалити</button></div>
               </div>
             `).join('')}
           </div>
@@ -4324,6 +4324,37 @@
       }
     }
 
+    async function adminEditPrep(id) {
+      const item=portalData.prepMaterials.find(x=>String(x.id)===String(id)); if(!item)return;
+      const subject=prompt('Предмет:',item.subject||''); if(subject===null)return;
+      const title=prompt('Назва матеріалу:',item.title||''); if(title===null)return;
+      const type=prompt('Тип матеріалу:',item.type||''); if(type===null)return;
+      const topics=prompt('Теми через кому:',(item.topics||[]).join(', ')); if(topics===null)return;
+      const summary=prompt('Опис матеріалу:',item.summary||''); if(summary===null)return;
+      const updated={...item,subject:subject.trim(),title:title.trim(),type:type.trim(),topics:topics.split(',').map(x=>x.trim()).filter(Boolean),summary:summary.trim()};
+      if(!updated.subject||!updated.title){showToast('Предмет і назва обов’язкові.','warning');return;}
+      if(await persistDocToCloud('prep',id,updated)){Object.assign(item,updated);renderAdminWorkspace();renderAllPublicSections();showToast('Матеріал для підготовки оновлено.','success');}
+    }
+    async function adminEditDoc(id) {
+      const item=portalData.documents.find(x=>String(x.id)===String(id)); if(!item)return;
+      const category=prompt('Категорія документа:',item.category||''); if(category===null)return;
+      const title=prompt('Назва документа:',item.title||''); if(title===null)return;
+      const format=prompt('Формат документа (PDF, DOCX тощо):',item.format||''); if(format===null)return;
+      const description=prompt('Опис документа:',item.description||''); if(description===null)return;
+      const updated={...item,category:category.trim(),title:title.trim(),format:format.trim(),description:description.trim(),previewText:description.trim()};
+      if(!updated.title){showToast('Назва документа обов’язкова.','warning');return;}
+      if(await persistDocToCloud('documents',id,updated)){Object.assign(item,updated);renderAdminWorkspace();renderAllPublicSections();showToast('Документ оновлено.','success');}
+    }
+    async function adminEditFaq(id) {
+      const item=portalData.faqs.find(x=>String(x.id)===String(id)); if(!item)return;
+      const category=prompt('Категорія FAQ:',item.category||''); if(category===null)return;
+      const question=prompt('Запитання:',item.question||''); if(question===null)return;
+      const answer=prompt('Відповідь:',item.answer||''); if(answer===null)return;
+      const updated={...item,category:category.trim(),question:question.trim(),answer:answer.trim()};
+      if(!updated.question||!updated.answer){showToast('Запитання та відповідь обов’язкові.','warning');return;}
+      if(await persistDocToCloud('faq',id,updated)){Object.assign(item,updated);renderAdminWorkspace();renderAllPublicSections();showToast('Запитання та відповідь оновлено.','success');}
+    }
+
     async function adminDeletePrep(id) {
       const ok = await removeDocFromCloud('prep', id);
       if (ok) {
@@ -4589,12 +4620,15 @@
       adminUpdateProfile,
       adminUpdateProfileSubjects,
       adminAddPrepMaterial,
+      adminEditPrep,
       adminDeletePrep,
       adminAddDocument,
+      adminEditDoc,
       adminDeleteDoc,
       adminSaveNews,
       adminDeleteNews,
       adminAddFaq,
+      adminEditFaq,
       adminDeleteFaq,
       adminSaveSettings,
       exportPortalBackup,
