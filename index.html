@@ -3694,7 +3694,7 @@
           </div>
           <div class="space-y-4">
             ${sorted.map((st, idx) => `
-              <div draggable="false" data-sortable-collection="stages" data-sortable-id="${escapeHtml(st.id)}" class="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-[#F4F7FB] space-y-3 transition-shadow">
+              <div id="stageEditor_${st.id}" draggable="false" data-sortable-collection="stages" data-sortable-id="${escapeHtml(st.id)}" class="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-[#F4F7FB] space-y-3 transition-shadow">
                 <div class="mb-1"><button type="button" draggable="false" class="admin-drag-handle cursor-grab px-2 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-600" title="Перетягніть, щоб змінити порядок">⠿ Перетягнути</button></div>
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="flex items-center gap-2">
@@ -4174,7 +4174,7 @@
       const before = JSON.parse(JSON.stringify(stage));
       const intro = document.getElementById(`stageIntro_${id}`)?.value.trim() || '';
       const highlightsRaw = document.getElementById(`stageHighlights_${id}`)?.value || '';
-      const collectLinks = key => [...document.querySelectorAll(`[data-stage-link="${key}"]:checked`)].map(el => el.value);
+      const editor = document.getElementById(`stageEditor_${id}`); const collectLinks = key => [...(editor?.querySelectorAll(`[data-stage-link="${key}"]:checked`) || [])].map(el => el.value);
       stage.details = { ...(stage.details || {}), intro,
         highlights: highlightsRaw.split('\n').map(line => line.trim()).filter(Boolean),
         documentIds: collectLinks('documentIds'), prepIds: collectLinks('prepIds'), faqIds: collectLinks('faqIds') };
