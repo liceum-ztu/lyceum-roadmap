@@ -169,7 +169,13 @@
         width:100%;
       }
     }
-    #roadmap .roadmap-card-connector{min-height:190px}
+    #roadmap .roadmap-card-connector{min-height:0}
+    #roadmap .roadmap-card-connector.is-expanded{grid-column:1/-1}
+    #roadmap .roadmap-card-connector .roadmap-accordion-panel{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .32s ease,opacity .25s ease}
+    #roadmap .roadmap-card-connector.is-expanded .roadmap-accordion-panel{grid-template-rows:1fr;opacity:1}
+    #roadmap .roadmap-accordion-panel-inner{min-height:0;overflow:hidden}
+    #roadmap .roadmap-accordion-toggle:focus-visible{outline:3px solid #EE781C;outline-offset:3px;border-radius:10px}
+    #roadmap .roadmap-card-connector.is-expanded .roadmap-accordion-panel-inner{padding-top:1rem}
     #adminWorkspace{text-align:left}
     #modalStageBody{text-align:left}
     #adminWorkspace [data-sortable-id].admin-drop-target{outline:2px dashed #EE781C;outline-offset:3px;background:#FFF7ED!important}
@@ -2551,47 +2557,56 @@
         const isCompleted = canTrackProgress && userCompletedStages.includes(stage.id);
         const stageDeadline = getStageDeadline(stage);
         const isOverdue = !!stageDeadline && stageDeadline.getTime() < Date.now();
+        const expanded = window.__expandedRoadmapStageIds?.has(String(stage.id)) || false;
+        const stageKey = JSON.stringify(String(stage.id));
+        const safeId = escapeHtml(String(stage.id));
         return `
-          <div onclick="openStageModal(${stage.id})" class="roadmap-card-connector relative bg-white rounded-2xl p-5 border border-slate-200 shadow-sm ${isOverdue ? 'is-user-overdue' : (isCompleted ? 'is-user-completed' : '')} hover:shadow-md hover:border-[#224D83]/40 transition-all duration-200 cursor-pointer flex flex-col justify-between group">
-            <span class="hidden"></span>
-
-            <div>
+          <article class="roadmap-card-connector relative bg-white rounded-2xl p-5 border border-slate-200 shadow-sm ${isOverdue ? 'is-user-overdue' : (isCompleted ? 'is-user-completed' : '')} ${expanded ? 'is-expanded' : ''} group" data-roadmap-stage="${safeId}">
+            <button type="button" class="roadmap-accordion-toggle w-full text-left" onclick="toggleStageAccordion(${stageKey})" aria-expanded="${expanded}" aria-controls="roadmap-panel-${safeId}">
               <div class="flex items-center justify-between gap-2 mb-4">
                 <div class="flex items-center gap-2.5">
-                  <span class="w-9 h-9 rounded-xl ${st.numberBg} font-extrabold text-sm flex items-center justify-center shadow-sm">
-                    ${stage.order}
-                  </span>
-                  <div class="w-9 h-9 rounded-xl bg-[#F4F7FB] text-[#224D83] flex items-center justify-center group-hover:bg-[#224D83] group-hover:text-white transition">
-                    ${getStageIconSvg(stage.icon)}
-                  </div>
+                  <span class="w-9 h-9 rounded-xl ${st.numberBg} font-extrabold text-sm flex items-center justify-center shadow-sm">${stage.order}</span>
+                  <div class="w-9 h-9 rounded-xl bg-[#F4F7FB] text-[#224D83] flex items-center justify-center group-hover:bg-[#224D83] group-hover:text-white transition">${getStageIconSvg(stage.icon)}</div>
                 </div>
-                <span class="px-2.5 py-1 rounded-full border text-[11px] font-bold ${st.badgeBg}">
-                  ${st.label}
-                </span>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-full border text-[11px] font-bold ${st.badgeBg}">${st.label}</span>
+                  <svg class="w-5 h-5 text-slate-500 transition-transform duration-300 ${expanded ? 'rotate-180' : ''}" data-accordion-chevron viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </div>
               </div>
-
-              <h3 class="text-base sm:text-lg font-extrabold text-[#224D83] group-hover:text-[#EE781C] transition leading-snug mb-2">
-                ${escapeHtml(stage.title)}
-              </h3>
-
-              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
-                ${escapeHtml(stage.shortDesc)}
-              </p>
-            </div>
-
-            <div class="pt-3 border-t border-slate-100 space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-semibold text-slate-500 truncate">${escapeHtml(stage.dateLabel || 'Інформація готується')}</span>
-                <span class="stage-detail-link inline-flex items-center justify-center shrink-0 rounded-lg border border-[#224D83]/20 bg-[#224D83]/5 px-3 py-1.5 text-[11px] font-extrabold text-[#224D83] group-hover:border-[#EE781C]/40 group-hover:bg-[#EE781C]/10 group-hover:text-[#D96512] transition">Детальніше</span>
+              <h3 class="text-base sm:text-lg font-extrabold text-[#224D83] group-hover:text-[#EE781C] transition leading-snug mb-2">${escapeHtml(stage.title)}</h3>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">${escapeHtml(stage.shortDesc)}</p>
+              <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold text-slate-500">${escapeHtml(stage.dateLabel || 'Інформація готується')}</span>
+                <span class="stage-detail-link inline-flex items-center justify-center shrink-0 rounded-lg border border-[#224D83]/20 bg-[#224D83]/5 px-3 py-1.5 text-[11px] font-extrabold text-[#224D83] group-hover:border-[#EE781C]/40 group-hover:bg-[#EE781C]/10 group-hover:text-[#D96512] transition">${expanded ? 'Згорнути' : 'Детальніше'}</span>
               </div>
+            </button>
+            <div id="roadmap-panel-${safeId}" class="roadmap-accordion-panel" ${expanded ? '' : 'hidden'}>
+              <div class="roadmap-accordion-panel-inner border-t border-slate-100 space-y-4 text-left">${buildStageModalContent(stage)}</div>
             </div>
-          </div>
+          </article>
         `;
       }).join('');
     }
 
-    // =========================================================================
-    // STAGE DETAIL MODAL LOGIC
+    function toggleStageAccordion(stageId) {
+      const key = String(stageId);
+      if (!window.__expandedRoadmapStageIds) window.__expandedRoadmapStageIds = new Set();
+      const card = document.querySelector('[data-roadmap-stage="' + CSS.escape(key) + '"]');
+      const panel = document.getElementById('roadmap-panel-' + CSS.escape(key));
+      const toggle = card?.querySelector('.roadmap-accordion-toggle');
+      const willExpand = !window.__expandedRoadmapStageIds.has(key);
+      if (willExpand) window.__expandedRoadmapStageIds.add(key);
+      else window.__expandedRoadmapStageIds.delete(key);
+      if (card) card.classList.toggle('is-expanded', willExpand);
+      if (panel) panel.hidden = !willExpand;
+      if (toggle) {
+        toggle.setAttribute('aria-expanded', String(willExpand));
+        const label = toggle.querySelector('.stage-detail-link');
+        if (label) label.textContent = willExpand ? 'Згорнути' : 'Детальніше';
+        const chevron = toggle.querySelector('[data-accordion-chevron]');
+        if (chevron) chevron.classList.toggle('rotate-180', willExpand);
+      }
+    }
     // =========================================================================
     function openStageModal(stageId) {
       const publishedStages = portalData.stages.filter(s => s.published).sort((a, b) => a.order - b.order);
@@ -4596,6 +4611,7 @@
       switchAppMode,
       toggleMobileMenu,
       openStageModal,
+      toggleStageAccordion,
       navigateModalStage,
       closeStageModal,
       setCalendarView,
