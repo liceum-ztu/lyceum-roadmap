@@ -1994,6 +1994,38 @@
         .replace(/'/g, '&#039;');
     }
 
+
+    // Inline editing for informational content. Only authenticated admins can edit.
+    function inlineInfoText(collection,id,field,value,tag='span') {
+      const allowed=['span','p','h3','h4','div']; const t=allowed.includes(tag)?tag:'span';
+      const editable=isAdminAuthorized && !!adminGoogleUser;
+      const attrs=editable ? ' data-inline-info="1" data-inline-collection="'+collection+'" data-inline-id="'+escapeHtml(id)+'" data-inline-field="'+field+'" title="Натисніть, щоб редагувати"' : '';
+      return '<'+t+attrs+'>'+escapeHtml(value??'')+'</'+t+'>';
+    }
+    function setupInlineInfoEditing() {
+      if(window.__inlineInfoEditingReady)return; window.__inlineInfoEditingReady=true;
+      document.addEventListener('click',e=>{
+        const el=e.target.closest('[data-inline-info="1"]');
+        if(!el || !isAdminAuthorized || !adminGoogleUser || el.isContentEditable)return;
+        e.preventDefault();e.stopPropagation();el.contentEditable='true';el.spellcheck=true;
+        el.classList.add('outline','outline-2','outline-orange-400','rounded','cursor-text');el.focus();
+        const range=document.createRange();range.selectNodeContents(el);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);
+      },true);
+      document.addEventListener('keydown',e=>{
+        const el=e.target;if(el.matches?.('[data-inline-info="1"][contenteditable="true"]') && e.key==='Enter' && el.tagName!=='DIV'){e.preventDefault();el.blur();}
+        if(el.matches?.('[data-inline-info="1"][contenteditable="true"]') && e.key==='Escape'){e.preventDefault();el.blur();}
+      });
+      document.addEventListener('blur',e=>{
+        const el=e.target;if(!el.matches?.('[data-inline-info="1"][contenteditable="true"]'))return;
+        el.contentEditable='false';el.classList.remove('outline','outline-2','outline-orange-400','rounded','cursor-text');
+        const c=el.dataset.inlineCollection,id=el.dataset.inlineId,f=el.dataset.inlineField;
+        const map={stages:['stages','stages'],prep:['prepMaterials','prep'],documents:['documents','documents'],faq:['faqs','faq'],news:['news','news'],events:['calendarEvents','events']};
+        const cfg=map[c],item=cfg&&(portalData[cfg[0]]||[]).find(x=>String(x.id)===String(id));if(!item)return;
+        const value=el.innerText.trim(),old=f==='details.intro'?(item.details?.intro||''):item[f];if(value===String(old??''))return;
+        if(f==='details.intro'){item.details=item.details||{};item.details.intro=value;}else item[f]=value;
+        queueAdminDebounce('inline:'+c+':'+id,async()=>{if(await persistDocToCloud(cfg[1],id,item))showToast('Зміни збережено автоматично.','success');},650);
+      },true);
+    }
     function renderTextWithLinkButtons(value, extraClass = '') {
       const raw = String(value ?? '');
       const urls = [];
@@ -2682,7 +2714,7 @@
       `;
 
       if (d.intro) {
-        html += `<p class="text-slate-700 leading-relaxed">${escapeHtml(d.intro)}</p>`;
+        html += `<p class="text-slate-700 leading-relaxed">${inlineInfoText("stages",stage.id,"details.intro",d.intro)}</p>`;
       }
 
       if (stage.id === 1) {
@@ -3123,8 +3155,8 @@
               <span class="px-3 py-1 rounded-full bg-[#224D83]/10 text-[#224D83] text-xs font-bold">${escapeHtml(m.subject)}</span>
               <span class="px-2.5 py-0.5 rounded-md bg-[#EE781C]/15 text-[#c75d0c] text-[11px] font-bold">${escapeHtml(m.type)} • ${escapeHtml(m.format)}</span>
             </div>
-            <h3 class="text-base font-extrabold text-[#224D83] mb-2">${escapeHtml(m.title)}</h3>
-            <div class="text-xs text-slate-600 mb-3">${renderTextWithLinkButtons(m.summary)}</div>
+            <h3 class="text-base font-extrabold text-[#224D83] mb-2">${inlineInfoText("prep",m.id,"title",m.title)}</h3>
+            <div class="text-xs text-slate-600 mb-3">${inlineInfoText("prep",m.id,"summary",m.summary)}</div>
             <div class="space-y-1 mb-4">
               <p class="text-[11px] font-bold uppercase text-slate-400">Основні теми:</p>
               <ul class="text-xs text-slate-700 space-y-1">
@@ -3193,7 +3225,7 @@
                 <span class="text-slate-300">•</span>
                 <span class="text-[11px] text-slate-500">Дата: ${escapeHtml(doc.date)}</span>
               </div>
-              <h3 class="text-base font-extrabold text-[#224D83]">${escapeHtml(doc.title)}</h3>
+              <h3 class="text-base font-extrabold text-[#224D83]">${inlineInfoText("documents",doc.id,"title",doc.title)}</h3>
               <div class="text-xs text-slate-600 mt-1 leading-relaxed">${renderTextWithLinkButtons(doc.description)}</div>
             </div>
           </div>
@@ -3288,8 +3320,8 @@
               </span>
               <span class="text-xs font-semibold text-slate-500">${escapeHtml(n.date)}</span>
             </div>
-            <h3 class="text-base sm:text-lg font-extrabold text-[#224D83] mb-2 leading-snug">${escapeHtml(n.title)}</h3>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${escapeHtml(n.content)}</p>
+            <h3 class="text-base sm:text-lg font-extrabold text-[#224D83] mb-2 leading-snug">${inlineInfoText("news",n.id,"title",n.title)}</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${inlineInfoText("news",n.id,"content",n.content)}</p>
           </div>
         </article>
       `).join('');
@@ -3334,12 +3366,12 @@
           <button onclick="toggleFaqItem('${f.id}')" class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-[#F4F7FB]/60 transition">
             <div>
               <span class="block text-[11px] font-bold text-[#EE781C] mb-0.5">${escapeHtml(f.category)}</span>
-              <span class="font-bold text-sm sm:text-base text-[#224D83]">${escapeHtml(f.question)}</span>
+              <span class="font-bold text-sm sm:text-base text-[#224D83]">${inlineInfoText("faq",f.id,"question",f.question)}</span>
             </div>
             <span id="faqIcon_${f.id}" class="w-8 h-8 rounded-xl bg-[#F4F7FB] text-[#224D83] flex items-center justify-center font-bold shrink-0 transition-transform">+</span>
           </button>
           <div id="faqAns_${f.id}" class="hidden px-5 pb-5 pt-1 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100">
-            ${renderTextWithLinkButtons(f.answer)}
+            ${inlineInfoText("faq",f.id,"answer",f.answer)}
           </div>
         </div>
       `).join('');
@@ -3573,6 +3605,7 @@
     }
 
     function renderAdminWorkspace() {
+      setupInlineInfoEditing();
       const ws = document.getElementById('adminWorkspace');
       if (ws && !ws.dataset.autosaveReady) {
         ws.dataset.autosaveReady='1';
