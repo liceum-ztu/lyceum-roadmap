@@ -170,6 +170,9 @@
       }
     }
     #roadmap .roadmap-card-connector{min-height:190px}
+    #adminWorkspace [data-sortable-id].admin-drop-target{outline:2px dashed #EE781C;outline-offset:3px;background:#FFF7ED!important}
+    #adminWorkspace .admin-drag-handle{touch-action:none;user-select:none}
+    .stage-intro-video:fullscreen,.stage-intro-video:-webkit-full-screen{width:100vw;height:100vh;max-height:100vh;background:#000;object-fit:contain;border-radius:0}
     body[data-theme="dark"] header{background:rgba(17,31,51,.96)!important;border-color:var(--line)!important}
     body[data-theme="dark"] #themeToggleBtn{background:var(--surface)!important;color:var(--text-main)!important;border-color:var(--line)!important}
     .header-icon-btn{width:38px;height:38px;min-width:38px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text-main);transition:background .18s,border-color .18s,color .18s}
@@ -2629,6 +2632,8 @@
       document.body.classList.remove('overflow-hidden');
     }
 
+    async function toggleStageVideoFullscreen(button) {const w=button.closest('.relative'),v=w?.querySelector('video');if(!v)return;try{if(document.fullscreenElement){await document.exitFullscreen();return;}if(w.requestFullscreen)await w.requestFullscreen();else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();else if(v.requestFullscreen)await v.requestFullscreen();else showToast('Повноекранний режим не підтримується цим браузером.','warning');}catch(e){console.warn('Fullscreen request failed:',e);showToast('Не вдалося відкрити відео на весь екран.','warning');}}
+
     function buildStageModalContent(stage) {
       const d = stage.details || {};
       let html = `
@@ -2661,8 +2666,9 @@
             </ul>
           </div>
           <div class="grid sm:grid-cols-2 gap-4 pt-2">
-            <div class="rounded-2xl overflow-hidden border border-slate-200 bg-[#F4F7FB] p-3">
-              <video class="w-full aspect-video rounded-xl bg-black object-contain" controls playsinline preload="metadata" aria-label="Відеоогляд Наукового ліцею">
+            <div class="relative rounded-2xl overflow-hidden border border-slate-200 bg-[#F4F7FB] p-3">
+              <button type="button" onclick="toggleStageVideoFullscreen(this)" class="absolute right-5 top-5 z-10 rounded-lg bg-slate-900/80 hover:bg-slate-900 text-white px-3 py-2 text-xs font-bold shadow-lg" aria-label="Розгорнути відео на весь екран">⛶ На весь екран</button>
+              <video class="stage-intro-video w-full aspect-video rounded-xl bg-black object-contain" controls playsinline preload="metadata" aria-label="Відеоогляд Наукового ліцею">
                 <source src="https://lyceum.ztu.edu.ua/wp-content/uploads/2026/09/naukovyj_licej_zhytomyrskoyi_politehniky_3-1-1.mp4" type="video/mp4">
                 Ваш браузер не підтримує відтворення відео. <a href="https://lyceum.ztu.edu.ua/wp-content/uploads/2026/09/naukovyj_licej_zhytomyrskoyi_politehniky_3-1-1.mp4" target="_blank" rel="noopener noreferrer">Відкрити відео</a>.
               </video>
@@ -2681,7 +2687,7 @@
           </div>
         `;
       } else if (stage.id === 2) {
-        const profs = portalData.profiles.filter(p => p.published);
+        const profs = portalData.profiles.filter(p => p.published).sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0));
         html += `
           <div class="space-y-3">
             <h4 class="font-extrabold text-[#224D83] text-base">Доступні напрями підготовки:</h4>
@@ -3018,7 +3024,7 @@
     // =========================================================================
     function renderProfiles() {
       const grid = document.getElementById('profilesGrid');
-      const profs = portalData.profiles.filter(p => p.published);
+      const profs = portalData.profiles.filter(p => p.published).sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0));
       grid.innerHTML = profs.map((p, idx) => {
         const accents = ['border-t-[#224D83]', 'border-t-[#4CAD3B]', 'border-t-[#EE781C]'];
         return `
@@ -3052,7 +3058,7 @@
     // PREPARATION SECTION
     // =========================================================================
     function renderPreparation() {
-      const publishedPrep = portalData.prepMaterials.filter(m => m.published);
+      const publishedPrep = portalData.prepMaterials.filter(m => m.published).sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0));
       const subjects = ['Усі предмети', ...new Set(publishedPrep.map(m => m.subject))];
 
       const filtersEl = document.getElementById('prepSubjectFilters');
@@ -3119,7 +3125,7 @@
       `).join('');
 
       const query = (document.getElementById('docSearchInput')?.value || '').toLowerCase().trim();
-      const filtered = portalData.documents.filter(doc => {
+      const filtered = portalData.documents.slice().sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0)).filter(doc => {
         if (!doc.published) return false;
         const catMatch = selectedDocCategory === 'Усі категорії' || doc.category === selectedDocCategory;
         const textMatch = !query || doc.title.toLowerCase().includes(query) || doc.description.toLowerCase().includes(query);
@@ -3225,7 +3231,7 @@
     // =========================================================================
     function renderNews() {
       const grid = document.getElementById('newsGrid');
-      const items = portalData.news.filter(n => n.published);
+      const items = portalData.news.filter(n => n.published).sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0));
       if (items.length === 0) {
         grid.innerHTML = `<div class="col-span-full bg-[#F4F7FB] p-6 rounded-2xl text-center text-sm text-slate-600">Опублікованих оголошень наразі немає.</div>`;
         return;
@@ -3267,7 +3273,7 @@
       `).join('');
 
       const query = (document.getElementById('faqSearchInput')?.value || '').toLowerCase().trim();
-      const filtered = portalData.faqs.filter(f => {
+      const filtered = portalData.faqs.slice().sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0)).filter(f => {
         if (!f.published) return false;
         const catMatch = selectedFaqCategory === 'Усі категорії' || f.category === selectedFaqCategory;
         const textMatch = !query || f.question.toLowerCase().includes(query) || f.answer.toLowerCase().includes(query);
@@ -3382,7 +3388,7 @@
           </div>
         `;
       } else {
-        const profs = portalData.profiles.filter(p => p.published);
+        const profs = portalData.profiles.filter(p => p.published).sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0));
         const a = Math.floor(Math.random() * 7) + 2;
         const b = Math.floor(Math.random() * 7) + 2;
 
@@ -3525,6 +3531,12 @@
 
     function renderAdminWorkspace() {
       const ws = document.getElementById('adminWorkspace');
+      if (ws && !ws.dataset.sortableReady) { ws.dataset.sortableReady='1';
+        ws.addEventListener('dragstart',e=>{const h=e.target.closest('.admin-drag-handle'),it=e.target.closest('[data-sortable-id]');if(!it||!h){e.preventDefault();return;}e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',JSON.stringify({collection:it.dataset.sortableCollection,id:it.dataset.sortableId}));it.classList.add('opacity-50');});
+        ws.addEventListener('dragend',e=>{const it=e.target.closest('[data-sortable-id]');if(it)it.classList.remove('opacity-50');ws.querySelectorAll('.admin-drop-target').forEach(x=>x.classList.remove('admin-drop-target'));});
+        ws.addEventListener('dragover',e=>{const it=e.target.closest('[data-sortable-id]');if(it){e.preventDefault();e.dataTransfer.dropEffect='move';ws.querySelectorAll('.admin-drop-target').forEach(x=>x.classList.remove('admin-drop-target'));it.classList.add('admin-drop-target');}});
+        ws.addEventListener('drop',async e=>{const target=e.target.closest('[data-sortable-id]');if(!target)return;e.preventDefault();let p;try{p=JSON.parse(e.dataTransfer.getData('text/plain'));}catch(_){return;}if(p&&p.collection===target.dataset.sortableCollection&&String(p.id)!==String(target.dataset.sortableId))await adminReorderItems(p.collection,p.id,target.dataset.sortableId);});
+      }
 
       if (currentAdminTab === 'applicants') {
         const apps = portalData.registrations || [];
@@ -3664,7 +3676,8 @@
           </div>
           <div class="space-y-4">
             ${sorted.map((st, idx) => `
-              <div class="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-[#F4F7FB] space-y-3">
+              <div draggable="true" data-sortable-collection="stages" data-sortable-id="${escapeHtml(st.id)}" class="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-[#F4F7FB] space-y-3 transition-shadow">
+                <div class="mb-1"><button type="button" draggable="false" class="admin-drag-handle cursor-grab px-2 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-600" title="Перетягніть, щоб змінити порядок">⠿ Перетягнути</button></div>
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="flex items-center gap-2">
                     <span class="px-2.5 py-1 rounded-lg bg-[#224D83] text-white font-extrabold text-xs">Крок ${st.order}</span>
@@ -3789,7 +3802,7 @@
           </form>
 
           <div class="space-y-2.5">
-            ${portalData.calendarEvents.map(ev => {
+            ${portalData.calendarEvents.slice().sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0)).map(ev => {
               const statusLabels = {
                 published: { text: 'Опубліковано', cls: 'bg-[#4CAD3B]/15 text-[#378729]' },
                 tbd: { text: 'Дата уточнюється', cls: 'bg-[#EE781C]/15 text-[#c75d0c]' },
@@ -3797,7 +3810,8 @@
               };
               const stObj = statusLabels[ev.pubStatus || 'published'] || statusLabels.published;
               return `
-                <div class="p-4 rounded-2xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div draggable="true" data-sortable-collection="calendar" data-sortable-id="${escapeHtml(ev.id)}" class="p-4 rounded-2xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <button type="button" draggable="false" class="admin-drag-handle cursor-grab px-2 py-1 rounded-lg border border-slate-300 text-xs font-bold text-slate-600" title="Перетягніть, щоб змінити порядок">⠿</button>
                   <div>
                     <div class="flex flex-wrap items-center gap-2 mb-1">
                       <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${stObj.cls}">${stObj.text}</span>
@@ -3873,8 +3887,9 @@
           </form>
 
           <div class="space-y-2.5">
-            ${portalData.news.map(n => `
-              <div class="p-4 rounded-2xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            ${portalData.news.slice().sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0)).map(n => `
+              <div draggable="true" data-sortable-collection="news" data-sortable-id="${escapeHtml(n.id)}" class="p-4 rounded-2xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <button type="button" draggable="false" class="admin-drag-handle cursor-grab px-2 py-1 rounded-lg border border-slate-300 text-xs font-bold text-slate-600" title="Перетягніть, щоб змінити порядок">⠿</button>
                 <div>
                   <div class="flex flex-wrap items-center gap-2 mb-1">
                     <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${n.published ? 'bg-[#4CAD3B]/15 text-[#378729]' : 'bg-slate-200 text-slate-700'}">
@@ -3897,8 +3912,9 @@
         ws.innerHTML = `
           <h2 class="text-lg font-extrabold text-[#224D83] mb-4">Редагування профілів навчання 2027</h2>
           <div class="space-y-4">
-            ${portalData.profiles.map(p => `
-              <div class="p-4 rounded-2xl bg-[#F4F7FB] border border-slate-200 space-y-3">
+            ${portalData.profiles.slice().sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0)).map(p => `
+              <div draggable="true" data-sortable-collection="profiles" data-sortable-id="${escapeHtml(p.id)}" class="p-4 rounded-2xl bg-[#F4F7FB] border border-slate-200 space-y-3">
+                <button type="button" draggable="false" class="admin-drag-handle cursor-grab px-2 py-1 rounded-lg border border-slate-300 text-xs font-bold text-slate-600" title="Перетягніть, щоб змінити порядок">⠿ Перетягнути</button>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div>
                     <label class="block text-[11px] font-bold text-slate-600 mb-1">Назва профілю</label>
@@ -3937,8 +3953,9 @@
           </form>
 
           <div class="space-y-2.5">
-            ${portalData.prepMaterials.map(m => `
-              <div class="p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between gap-3">
+            ${portalData.prepMaterials.slice().sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0)).map(m => `
+              <div draggable="true" data-sortable-collection="prep" data-sortable-id="${escapeHtml(m.id)}" class="p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between gap-3">
+                <button type="button" draggable="false" class="admin-drag-handle cursor-grab px-2 py-1 rounded-lg border border-slate-300 text-xs font-bold text-slate-600" title="Перетягніть, щоб змінити порядок">⠿</button>
                 <div>
                   <span class="text-xs font-bold text-[#EE781C]">${escapeHtml(m.subject)} • ${escapeHtml(m.type)}</span>
                   <p class="font-bold text-sm text-[#224D83]">${escapeHtml(m.title)}</p>
@@ -3970,8 +3987,9 @@
           </form>
 
           <div class="space-y-2.5">
-            ${portalData.documents.map(doc => `
-              <div class="p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between gap-3">
+            ${portalData.documents.slice().sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0)).map(doc => `
+              <div draggable="true" data-sortable-collection="docs" data-sortable-id="${escapeHtml(doc.id)}" class="p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between gap-3">
+                <button type="button" draggable="false" class="admin-drag-handle cursor-grab px-2 py-1 rounded-lg border border-slate-300 text-xs font-bold text-slate-600" title="Перетягніть, щоб змінити порядок">⠿</button>
                 <div>
                   <span class="text-xs font-bold text-[#224D83]">[${escapeHtml(doc.format)}] ${escapeHtml(doc.category)} • ${escapeHtml(doc.date)}</span>
                   <p class="font-bold text-sm text-slate-800">${escapeHtml(doc.title)}</p>
@@ -4001,8 +4019,9 @@
           </form>
 
           <div class="space-y-2.5">
-            ${portalData.faqs.map(f => `
-              <div class="p-3.5 rounded-2xl border border-slate-200 flex items-start justify-between gap-3">
+            ${portalData.faqs.slice().sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0)).map(f => `
+              <div draggable="true" data-sortable-collection="faq" data-sortable-id="${escapeHtml(f.id)}" class="p-3.5 rounded-2xl border border-slate-200 flex items-start justify-between gap-3">
+                <button type="button" draggable="false" class="admin-drag-handle cursor-grab px-2 py-1 rounded-lg border border-slate-300 text-xs font-bold text-slate-600" title="Перетягніть, щоб змінити порядок">⠿</button>
                 <div>
                   <span class="text-xs font-bold text-[#EE781C]">${escapeHtml(f.category)}</span>
                   <p class="font-bold text-sm text-[#224D83]">${escapeHtml(f.question)}</p>
@@ -4138,6 +4157,8 @@
       }
     }
 
+    async function adminReorderItems(collectionName, draggedId, targetId) { const map={stages:'stages',calendar:'calendarEvents',news:'news',profiles:'profiles',prep:'prepMaterials',docs:'documents',faq:'faqs'};const prop=map[collectionName];if(!prop)return;const items=[...(portalData[prop]||[])].sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0));const from=items.findIndex(x=>String(x.id)===String(draggedId)),to=items.findIndex(x=>String(x.id)===String(targetId));if(from<0||to<0)return;const [m]=items.splice(from,1);items.splice(to,0,m);items.forEach((x,i)=>x.order=i+1);portalData[prop]=items;for(const x of items){if(!await persistDocToCloud(collectionName,x.id,x)){showToast('Не вдалося зберегти порядок. Перевірте права адміністратора.','error');return;}}renderAdminWorkspace();renderAllPublicSections();showToast('Новий порядок збережено для всіх користувачів.','success');}
+
     async function adminMoveStage(id, dir) {
       const sorted = [...portalData.stages].sort((a, b) => a.order - b.order);
       const idx = sorted.findIndex(s => s.id === id);
@@ -4212,7 +4233,7 @@
         }
         editingEventId = null;
       } else {
-        const newEv = { id: 'ev-' + Date.now(), title, date, time, category, stageId, pubStatus, description };
+        const newEv = { id: 'ev-' + Date.now(), order: Math.max(0,...portalData.calendarEvents.map(x=>Number(x.order)||0))+1, title, date, time, category, stageId, pubStatus, description };
         const ok = await persistDocToCloud('events', newEv.id, newEv);
         if (ok) {
           portalData.calendarEvents.push(newEv);
@@ -4257,6 +4278,7 @@
       e.preventDefault();
       const newPrep = {
         id: 'prep-' + Date.now(),
+        order: Math.max(0,...portalData.prepMaterials.map(x=>Number(x.order)||0))+1,
         subject: document.getElementById('newPrepSubject').value.trim(),
         title: document.getElementById('newPrepTitle').value.trim(),
         type: document.getElementById('newPrepType').value,
@@ -4287,6 +4309,7 @@
       const today = new Date().toLocaleDateString('uk-UA');
       const newDoc = {
         id: 'doc-' + Date.now(),
+        order: Math.max(0,...portalData.documents.map(x=>Number(x.order)||0))+1,
         category: document.getElementById('newDocCat').value,
         title: document.getElementById('newDocTitle').value.trim(),
         format: document.getElementById('newDocFormat').value,
@@ -4334,7 +4357,7 @@
         }
         editingNewsId = null;
       } else {
-        const newItem = { id: 'news-' + Date.now(), title, tag, date, summary, content, published, urgent };
+        const newItem = { id: 'news-' + Date.now(), order: Math.max(0,...portalData.news.map(x=>Number(x.order)||0))+1, title, tag, date, summary, content, published, urgent };
         const ok = await persistDocToCloud('news', newItem.id, newItem);
         if (ok) {
           portalData.news.unshift(newItem);
@@ -4360,6 +4383,7 @@
       e.preventDefault();
       const newFaq = {
         id: 'faq-' + Date.now(),
+        order: Math.max(0,...portalData.faqs.map(x=>Number(x.order)||0))+1,
         category: document.getElementById('newFaqCat').value,
         question: document.getElementById('newFaqQuestion').value.trim(),
         answer: document.getElementById('newFaqAnswer').value.trim(),
@@ -4527,6 +4551,8 @@
       adminUpdateStageField,
       adminSaveStageDetails,
       adminMoveStage,
+      adminReorderItems,
+      toggleStageVideoFullscreen,
       adminAddStage,
       adminDeleteStage,
       adminSaveCalendarEvent,
