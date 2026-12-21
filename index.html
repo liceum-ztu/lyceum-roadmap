@@ -4017,12 +4017,15 @@
             ${portalData.prepMaterials.slice().sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0)).map(m => `
               <div draggable="false" data-sortable-collection="prep" data-sortable-id="${escapeHtml(m.id)}" class="p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between gap-3">
                 <button type="button" draggable="false" class="admin-drag-handle cursor-grab px-2 py-1 rounded-lg border border-slate-300 text-xs font-bold text-slate-600" title="Перетягніть, щоб змінити порядок">⠿</button>
-                <div>
-                  <span class="text-xs font-bold text-[#EE781C]">${escapeHtml(m.subject)} • ${escapeHtml(m.type)}</span>
-                  <p class="font-bold text-sm text-[#224D83]">${escapeHtml(m.title)}</p>
-                  <p class="text-[11px] text-slate-500 mt-1">${escapeHtml(getMaterialUsageText('prep',m.id))}</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2 flex-1">
+                  <input aria-label="Предмет" value="${escapeHtml(m.subject)}" data-autosave-collection="prep" data-autosave-id="${escapeHtml(m.id)}" data-autosave-field="subject" class="w-full px-2 py-1.5 rounded-lg border text-xs" />
+                  <input aria-label="Тип матеріалу" value="${escapeHtml(m.type)}" data-autosave-collection="prep" data-autosave-id="${escapeHtml(m.id)}" data-autosave-field="type" class="w-full px-2 py-1.5 rounded-lg border text-xs" />
+                  <input aria-label="Назва матеріалу" value="${escapeHtml(m.title)}" data-autosave-collection="prep" data-autosave-id="${escapeHtml(m.id)}" data-autosave-field="title" class="w-full px-2 py-1.5 rounded-lg border text-xs md:col-span-2" />
+                  <input aria-label="Теми через кому" value="${escapeHtml((m.topics||[]).join(', '))}" data-autosave-collection="prep" data-autosave-id="${escapeHtml(m.id)}" data-autosave-field="topics" class="w-full px-2 py-1.5 rounded-lg border text-xs md:col-span-2" />
+                  <textarea aria-label="Опис матеріалу" data-autosave-collection="prep" data-autosave-id="${escapeHtml(m.id)}" data-autosave-field="summary" class="w-full px-2 py-1.5 rounded-lg border text-xs md:col-span-2">${escapeHtml(m.summary||'')}</textarea>
+                  <p class="text-[11px] text-slate-500 md:col-span-2">${escapeHtml(getMaterialUsageText('prep',m.id))}</p>
                 </div>
-                <div class="flex gap-2 shrink-0"><button onclick="adminEditPrep('${m.id}')" class="px-3 py-1.5 rounded-lg bg-[#224D83]/10 text-[#224D83] text-xs font-bold">Редагувати</button><button onclick="adminDeletePrep('${m.id}')" class="px-3 py-1.5 rounded-lg bg-[#E53E23]/10 text-[#E53E23] text-xs font-bold">Видалити</button></div>
+                <div class="flex items-center gap-2 shrink-0"><label class="text-[11px] flex items-center gap-1"><input type="checkbox" ${m.published?'checked':''} data-autosave-collection="prep" data-autosave-id="${escapeHtml(m.id)}" data-autosave-field="published"/> Опубліковано</label><button onclick="adminDeletePrep('${m.id}')" class="px-3 py-1.5 rounded-lg bg-[#E53E23]/10 text-[#E53E23] text-xs font-bold">Видалити</button></div>
               </div>
             `).join('')}
           </div>
@@ -4052,12 +4055,14 @@
             ${portalData.documents.slice().sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0)).map(doc => `
               <div draggable="false" data-sortable-collection="docs" data-sortable-id="${escapeHtml(doc.id)}" class="p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between gap-3">
                 <button type="button" draggable="false" class="admin-drag-handle cursor-grab px-2 py-1 rounded-lg border border-slate-300 text-xs font-bold text-slate-600" title="Перетягніть, щоб змінити порядок">⠿</button>
-                <div>
-                  <span class="text-xs font-bold text-[#224D83]">[${escapeHtml(doc.format)}] ${escapeHtml(doc.category)} • ${escapeHtml(doc.date)}</span>
-                  <p class="font-bold text-sm text-slate-800">${escapeHtml(doc.title)}</p>
-                  <p class="text-[11px] text-slate-500 mt-1">${escapeHtml(getMaterialUsageText('doc',doc.id))}</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2 flex-1">
+                  <input aria-label="Категорія документа" value="${escapeHtml(doc.category)}" data-autosave-collection="documents" data-autosave-id="${escapeHtml(doc.id)}" data-autosave-field="category" class="w-full px-2 py-1.5 rounded-lg border text-xs" />
+                  <input aria-label="Формат документа" value="${escapeHtml(doc.format)}" data-autosave-collection="documents" data-autosave-id="${escapeHtml(doc.id)}" data-autosave-field="format" class="w-full px-2 py-1.5 rounded-lg border text-xs" />
+                  <input aria-label="Назва документа" value="${escapeHtml(doc.title)}" data-autosave-collection="documents" data-autosave-id="${escapeHtml(doc.id)}" data-autosave-field="title" class="w-full px-2 py-1.5 rounded-lg border text-xs md:col-span-2" />
+                  <textarea aria-label="Опис документа" data-autosave-collection="documents" data-autosave-id="${escapeHtml(doc.id)}" data-autosave-field="description" class="w-full px-2 py-1.5 rounded-lg border text-xs md:col-span-2">${escapeHtml(doc.description||'')}</textarea>
+                  <p class="text-[11px] text-slate-500 md:col-span-2">${escapeHtml(getMaterialUsageText('doc',doc.id))}</p>
                 </div>
-                <div class="flex gap-2 shrink-0"><button onclick="adminEditDoc('${doc.id}')" class="px-3 py-1.5 rounded-lg bg-[#224D83]/10 text-[#224D83] text-xs font-bold">Редагувати</button><button onclick="adminDeleteDoc('${doc.id}')" class="px-3 py-1.5 rounded-lg bg-[#E53E23]/10 text-[#E53E23] text-xs font-bold">Видалити</button></div>
+                <div class="flex items-center gap-2 shrink-0"><label class="text-[11px] flex items-center gap-1"><input type="checkbox" ${doc.published?'checked':''} data-autosave-collection="documents" data-autosave-id="${escapeHtml(doc.id)}" data-autosave-field="published"/> Опубліковано</label><button onclick="adminDeleteDoc('${doc.id}')" class="px-3 py-1.5 rounded-lg bg-[#E53E23]/10 text-[#E53E23] text-xs font-bold">Видалити</button></div>
               </div>
             `).join('')}
           </div>
@@ -4085,13 +4090,13 @@
             ${portalData.faqs.slice().sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0)).map(f => `
               <div draggable="false" data-sortable-collection="faq" data-sortable-id="${escapeHtml(f.id)}" class="p-3.5 rounded-2xl border border-slate-200 flex items-start justify-between gap-3">
                 <button type="button" draggable="false" class="admin-drag-handle cursor-grab px-2 py-1 rounded-lg border border-slate-300 text-xs font-bold text-slate-600" title="Перетягніть, щоб змінити порядок">⠿</button>
-                <div>
-                  <span class="text-xs font-bold text-[#EE781C]">${escapeHtml(f.category)}</span>
-                  <p class="font-bold text-sm text-[#224D83]">${escapeHtml(f.question)}</p>
-                  <p class="text-xs text-slate-600 mt-1">${escapeHtml(f.answer)}</p>
-                  <p class="text-[11px] text-slate-500 mt-1">${escapeHtml(getMaterialUsageText('faq',f.id))}</p>
+                <div class="grid grid-cols-1 gap-2 flex-1">
+                  <input aria-label="Категорія FAQ" value="${escapeHtml(f.category)}" data-autosave-collection="faq" data-autosave-id="${escapeHtml(f.id)}" data-autosave-field="category" class="w-full px-2 py-1.5 rounded-lg border text-xs" />
+                  <input aria-label="Запитання" value="${escapeHtml(f.question)}" data-autosave-collection="faq" data-autosave-id="${escapeHtml(f.id)}" data-autosave-field="question" class="w-full px-2 py-1.5 rounded-lg border text-xs font-bold" />
+                  <textarea aria-label="Відповідь" data-autosave-collection="faq" data-autosave-id="${escapeHtml(f.id)}" data-autosave-field="answer" class="w-full px-2 py-1.5 rounded-lg border text-xs">${escapeHtml(f.answer)}</textarea>
+                  <p class="text-[11px] text-slate-500">${escapeHtml(getMaterialUsageText('faq',f.id))}</p>
                 </div>
-                <div class="flex gap-2 shrink-0"><button onclick="adminEditFaq('${f.id}')" class="px-3 py-1.5 rounded-lg bg-[#224D83]/10 text-[#224D83] text-xs font-bold">Редагувати</button><button onclick="adminDeleteFaq('${f.id}')" class="px-3 py-1.5 rounded-lg bg-[#E53E23]/10 text-[#E53E23] text-xs font-bold">Видалити</button></div>
+                <div class="flex items-center gap-2 shrink-0"><label class="text-[11px] flex items-center gap-1"><input type="checkbox" ${f.published?'checked':''} data-autosave-collection="faq" data-autosave-id="${escapeHtml(f.id)}" data-autosave-field="published"/> Опубліковано</label><button onclick="adminDeleteFaq('${f.id}')" class="px-3 py-1.5 rounded-lg bg-[#E53E23]/10 text-[#E53E23] text-xs font-bold">Видалити</button></div>
               </div>
             `).join('')}
           </div>
@@ -4158,13 +4163,14 @@
       adminAutosaveTimers.set(key,timer);
     }
     async function queueAdminFieldSave(collectionName,id,field,value) {
-      const prop={stages:'stages',profiles:'profiles'}[collectionName];
-      const item=prop && (portalData[prop]||[]).find(x=>String(x.id)===String(id));
+      const config={stages:{prop:'stages',db:'stages'},profiles:{prop:'profiles',db:'profiles'},prep:{prop:'prepMaterials',db:'prep'},documents:{prop:'documents',db:'documents'},faq:{prop:'faqs',db:'faq'} }[collectionName];
+      const item=config && (portalData[config.prop]||[]).find(x=>String(x.id)===String(id));
       if(!item)return;
-      if(field==='subjects') item.subjects=String(value||'').split(',').map(x=>x.trim()).filter(Boolean);
+      if(field==='subjects'||field==='topics') item[field]=String(value||'').split(',').map(x=>x.trim()).filter(Boolean);
       else item[field]=value;
+      if(collectionName==='documents'&&field==='description')item.previewText=String(value||'');
       queueAdminDebounce(collectionName+':'+id,async()=>{
-        if(await persistDocToCloud(collectionName,id,item)){if(collectionName==='stages')renderAllPublicSections();showToast('Зміни збережено автоматично.','success');}
+        if(await persistDocToCloud(config.db,id,item)){if(collectionName==='stages'||['prep','documents','faq'].includes(collectionName))renderAllPublicSections();showToast('Зміни збережено автоматично.','success');}
       });
     }
     function queueStageDetailsSave(id) {
