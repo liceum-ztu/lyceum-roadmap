@@ -3532,6 +3532,11 @@
     function renderAdminWorkspace() {
       const ws = document.getElementById('adminWorkspace');
       if (ws && !ws.dataset.sortableReady) { ws.dataset.sortableReady='1';
+        let pointerDrag=null;
+        ws.addEventListener('pointerdown',e=>{const handle=e.target.closest('.admin-drag-handle'),card=e.target.closest('[data-sortable-id]');if(!handle||!card)return;pointerDrag={collection:card.dataset.sortableCollection,id:card.dataset.sortableId,pointerId:e.pointerId};handle.setPointerCapture?.(e.pointerId);card.classList.add('opacity-50');});
+        ws.addEventListener('pointermove',e=>{if(!pointerDrag||pointerDrag.pointerId!==e.pointerId)return;const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-sortable-id]');ws.querySelectorAll('.admin-drop-target').forEach(x=>x.classList.remove('admin-drop-target'));if(target&&target.dataset.sortableCollection===pointerDrag.collection)target.classList.add('admin-drop-target');});
+        ws.addEventListener('pointerup',async e=>{if(!pointerDrag||pointerDrag.pointerId!==e.pointerId)return;const source=ws.querySelector('[data-sortable-collection="'+pointerDrag.collection+'"][data-sortable-id="'+CSS.escape(pointerDrag.id)+'"]');const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-sortable-id]');if(source)source.classList.remove('opacity-50');ws.querySelectorAll('.admin-drop-target').forEach(x=>x.classList.remove('admin-drop-target'));const drag=pointerDrag;pointerDrag=null;if(target&&target.dataset.sortableCollection===drag.collection&&String(target.dataset.sortableId)!==String(drag.id))await adminReorderItems(drag.collection,drag.id,target.dataset.sortableId);});
+        ws.addEventListener('pointercancel',()=>{pointerDrag=null;ws.querySelectorAll('.opacity-50,.admin-drop-target').forEach(x=>x.classList.remove('opacity-50','admin-drop-target'));});
         ws.addEventListener('dragstart',e=>{const h=e.target.closest('.admin-drag-handle'),it=e.target.closest('[data-sortable-id]');if(!it||!h){e.preventDefault();return;}e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',JSON.stringify({collection:it.dataset.sortableCollection,id:it.dataset.sortableId}));it.classList.add('opacity-50');});
         ws.addEventListener('dragend',e=>{const it=e.target.closest('[data-sortable-id]');if(it)it.classList.remove('opacity-50');ws.querySelectorAll('.admin-drop-target').forEach(x=>x.classList.remove('admin-drop-target'));});
         ws.addEventListener('dragover',e=>{const it=e.target.closest('[data-sortable-id]');if(it){e.preventDefault();e.dataTransfer.dropEffect='move';ws.querySelectorAll('.admin-drop-target').forEach(x=>x.classList.remove('admin-drop-target'));it.classList.add('admin-drop-target');}});
@@ -3676,7 +3681,7 @@
           </div>
           <div class="space-y-4">
             ${sorted.map((st, idx) => `
-              <div draggable="true" data-sortable-collection="stages" data-sortable-id="${escapeHtml(st.id)}" class="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-[#F4F7FB] space-y-3 transition-shadow">
+              <div draggable="false" data-sortable-collection="stages" data-sortable-id="${escapeHtml(st.id)}" class="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-[#F4F7FB] space-y-3 transition-shadow">
                 <div class="mb-1"><button type="button" draggable="false" class="admin-drag-handle cursor-grab px-2 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-600" title="Перетягніть, щоб змінити порядок">⠿ Перетягнути</button></div>
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="flex items-center gap-2">
@@ -3810,7 +3815,7 @@
               };
               const stObj = statusLabels[ev.pubStatus || 'published'] || statusLabels.published;
               return `
-                <div draggable="true" data-sortable-collection="calendar" data-sortable-id="${escapeHtml(ev.id)}" class="p-4 rounded-2xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div draggable="false" data-sortable-collection="calendar" data-sortable-id="${escapeHtml(ev.id)}" class="p-4 rounded-2xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <button type="button" draggable="false" class="admin-drag-handle cursor-grab px-2 py-1 rounded-lg border border-slate-300 text-xs font-bold text-slate-600" title="Перетягніть, щоб змінити порядок">⠿</button>
                   <div>
                     <div class="flex flex-wrap items-center gap-2 mb-1">
@@ -3888,7 +3893,7 @@
 
           <div class="space-y-2.5">
             ${portalData.news.slice().sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0)).map(n => `
-              <div draggable="true" data-sortable-collection="news" data-sortable-id="${escapeHtml(n.id)}" class="p-4 rounded-2xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div draggable="false" data-sortable-collection="news" data-sortable-id="${escapeHtml(n.id)}" class="p-4 rounded-2xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <button type="button" draggable="false" class="admin-drag-handle cursor-grab px-2 py-1 rounded-lg border border-slate-300 text-xs font-bold text-slate-600" title="Перетягніть, щоб змінити порядок">⠿</button>
                 <div>
                   <div class="flex flex-wrap items-center gap-2 mb-1">
@@ -3913,7 +3918,7 @@
           <h2 class="text-lg font-extrabold text-[#224D83] mb-4">Редагування профілів навчання 2027</h2>
           <div class="space-y-4">
             ${portalData.profiles.slice().sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0)).map(p => `
-              <div draggable="true" data-sortable-collection="profiles" data-sortable-id="${escapeHtml(p.id)}" class="p-4 rounded-2xl bg-[#F4F7FB] border border-slate-200 space-y-3">
+              <div draggable="false" data-sortable-collection="profiles" data-sortable-id="${escapeHtml(p.id)}" class="p-4 rounded-2xl bg-[#F4F7FB] border border-slate-200 space-y-3">
                 <button type="button" draggable="false" class="admin-drag-handle cursor-grab px-2 py-1 rounded-lg border border-slate-300 text-xs font-bold text-slate-600" title="Перетягніть, щоб змінити порядок">⠿ Перетягнути</button>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div>
@@ -3954,7 +3959,7 @@
 
           <div class="space-y-2.5">
             ${portalData.prepMaterials.slice().sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0)).map(m => `
-              <div draggable="true" data-sortable-collection="prep" data-sortable-id="${escapeHtml(m.id)}" class="p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between gap-3">
+              <div draggable="false" data-sortable-collection="prep" data-sortable-id="${escapeHtml(m.id)}" class="p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between gap-3">
                 <button type="button" draggable="false" class="admin-drag-handle cursor-grab px-2 py-1 rounded-lg border border-slate-300 text-xs font-bold text-slate-600" title="Перетягніть, щоб змінити порядок">⠿</button>
                 <div>
                   <span class="text-xs font-bold text-[#EE781C]">${escapeHtml(m.subject)} • ${escapeHtml(m.type)}</span>
@@ -3988,7 +3993,7 @@
 
           <div class="space-y-2.5">
             ${portalData.documents.slice().sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0)).map(doc => `
-              <div draggable="true" data-sortable-collection="docs" data-sortable-id="${escapeHtml(doc.id)}" class="p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between gap-3">
+              <div draggable="false" data-sortable-collection="docs" data-sortable-id="${escapeHtml(doc.id)}" class="p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between gap-3">
                 <button type="button" draggable="false" class="admin-drag-handle cursor-grab px-2 py-1 rounded-lg border border-slate-300 text-xs font-bold text-slate-600" title="Перетягніть, щоб змінити порядок">⠿</button>
                 <div>
                   <span class="text-xs font-bold text-[#224D83]">[${escapeHtml(doc.format)}] ${escapeHtml(doc.category)} • ${escapeHtml(doc.date)}</span>
@@ -4020,7 +4025,7 @@
 
           <div class="space-y-2.5">
             ${portalData.faqs.slice().sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0)).map(f => `
-              <div draggable="true" data-sortable-collection="faq" data-sortable-id="${escapeHtml(f.id)}" class="p-3.5 rounded-2xl border border-slate-200 flex items-start justify-between gap-3">
+              <div draggable="false" data-sortable-collection="faq" data-sortable-id="${escapeHtml(f.id)}" class="p-3.5 rounded-2xl border border-slate-200 flex items-start justify-between gap-3">
                 <button type="button" draggable="false" class="admin-drag-handle cursor-grab px-2 py-1 rounded-lg border border-slate-300 text-xs font-bold text-slate-600" title="Перетягніть, щоб змінити порядок">⠿</button>
                 <div>
                   <span class="text-xs font-bold text-[#EE781C]">${escapeHtml(f.category)}</span>
