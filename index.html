@@ -1987,6 +1987,20 @@
         .replace(/'/g, '&#039;');
     }
 
+    function renderTextWithLinkButtons(value, extraClass = '') {
+      const raw = String(value ?? '');
+      const urls = [];
+      const textWithoutUrls = raw.replace(/https?:\/\/[^\s<>"']+/gi, match => {
+        const clean = match.replace(/[),.;!?\]}]+$/g, '');
+        const trailing = match.slice(clean.length);
+        try { const parsed = new URL(clean); if (parsed.protocol === 'http:' || parsed.protocol === 'https:') urls.push(parsed.href); } catch (_) {}
+        return trailing ? trailing : '';
+      }).trim();
+      const buttons = [...new Set(urls)].map(url =>
+        '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 mt-2 mr-2 px-3 py-2 rounded-xl bg-[#224D83]/10 text-[#224D83] hover:bg-[#224D83] hover:text-white font-bold text-xs transition ' + extraClass + '">Перейти ↗</a>'
+      ).join('');
+      return (textWithoutUrls ? '<span class="whitespace-pre-line">' + escapeHtml(textWithoutUrls) + '</span>' : '') + buttons;
+    }
     // =========================================================================
     // ICONS & STATUS HELPERS
     // =========================================================================
@@ -2838,8 +2852,8 @@
       if (linkedDocs.length || linkedPrep.length || linkedFaq.length) {
         html += `<div class="space-y-5 text-left border-t border-slate-200 pt-5">
           ${linkedDocs.length ? `<section class="space-y-2"><h4 class="font-extrabold text-[#224D83] text-base">Документи до цього етапу</h4>${linkedDocs.map(item => `<div class="p-3 rounded-xl border border-slate-200 bg-white text-left"><p class="font-bold text-sm text-[#224D83]">${escapeHtml(item.title)}</p><p class="text-xs text-slate-600 mt-1">${escapeHtml(item.description || '')}</p><button onclick="openMaterialPreview('${String(item.id)}','doc')" class="mt-2 text-xs font-bold text-[#224D83] hover:text-[#EE781C]">Переглянути документ →</button></div>`).join('')}</section>` : ''}
-          ${linkedPrep.length ? `<section class="space-y-2"><h4 class="font-extrabold text-[#224D83] text-base">Матеріали для підготовки</h4>${linkedPrep.map(item => `<div class="p-3 rounded-xl border border-slate-200 bg-white text-left"><p class="text-[11px] font-bold text-[#EE781C]">${escapeHtml(item.subject || '')} · ${escapeHtml(item.type || '')}</p><p class="font-bold text-sm text-[#224D83] mt-1">${escapeHtml(item.title)}</p><p class="text-xs text-slate-600 mt-1">${escapeHtml(item.summary || '')}</p><button onclick="openMaterialPreview('${String(item.id)}','prep')" class="mt-2 text-xs font-bold text-[#224D83] hover:text-[#EE781C]">Переглянути матеріал →</button></div>`).join('')}</section>` : ''}
-          ${linkedFaq.length ? `<section class="space-y-2"><h4 class="font-extrabold text-[#224D83] text-base">Питання та відповіді</h4>${linkedFaq.map(item => `<div class="p-3 rounded-xl border border-slate-200 bg-white text-left"><p class="text-[11px] font-bold text-[#EE781C]">${escapeHtml(item.category || 'FAQ')}</p><p class="font-bold text-sm text-[#224D83] mt-1">${escapeHtml(item.question)}</p><p class="text-sm text-slate-700 mt-2 whitespace-pre-line">${escapeHtml(item.answer)}</p></div>`).join('')}</section>` : ''}
+          ${linkedPrep.length ? `<section class="space-y-2"><h4 class="font-extrabold text-[#224D83] text-base">Матеріали для підготовки</h4>${linkedPrep.map(item => `<div class="p-3 rounded-xl border border-slate-200 bg-white text-left"><p class="text-[11px] font-bold text-[#EE781C]">${escapeHtml(item.subject || '')} · ${escapeHtml(item.type || '')}</p><p class="font-bold text-sm text-[#224D83] mt-1">${escapeHtml(item.title)}</p><div class="text-xs text-slate-600 mt-1">${renderTextWithLinkButtons(item.summary || '')}</div><button onclick="openMaterialPreview('${String(item.id)}','prep')" class="mt-2 text-xs font-bold text-[#224D83] hover:text-[#EE781C]">Переглянути матеріал →</button></div>`).join('')}</section>` : ''}
+          ${linkedFaq.length ? `<section class="space-y-2"><h4 class="font-extrabold text-[#224D83] text-base">Питання та відповіді</h4>${linkedFaq.map(item => `<div class="p-3 rounded-xl border border-slate-200 bg-white text-left"><p class="text-[11px] font-bold text-[#EE781C]">${escapeHtml(item.category || 'FAQ')}</p><p class="font-bold text-sm text-[#224D83] mt-1">${escapeHtml(item.question)}</p><div class="text-sm text-slate-700 mt-2">${renderTextWithLinkButtons(item.answer)}</div></div>`).join('')}</section>` : ''}
         </div>`;
       }
       return html;
@@ -3094,7 +3108,7 @@
               <span class="px-2.5 py-0.5 rounded-md bg-[#EE781C]/15 text-[#c75d0c] text-[11px] font-bold">${escapeHtml(m.type)} • ${escapeHtml(m.format)}</span>
             </div>
             <h3 class="text-base font-extrabold text-[#224D83] mb-2">${escapeHtml(m.title)}</h3>
-            <p class="text-xs text-slate-600 mb-3">${escapeHtml(m.summary)}</p>
+            <div class="text-xs text-slate-600 mb-3">${renderTextWithLinkButtons(m.summary)}</div>
             <div class="space-y-1 mb-4">
               <p class="text-[11px] font-bold uppercase text-slate-400">Основні теми:</p>
               <ul class="text-xs text-slate-700 space-y-1">
@@ -3164,7 +3178,7 @@
                 <span class="text-[11px] text-slate-500">Дата: ${escapeHtml(doc.date)}</span>
               </div>
               <h3 class="text-base font-extrabold text-[#224D83]">${escapeHtml(doc.title)}</h3>
-              <p class="text-xs text-slate-600 mt-1 leading-relaxed">${escapeHtml(doc.description)}</p>
+              <div class="text-xs text-slate-600 mt-1 leading-relaxed">${renderTextWithLinkButtons(doc.description)}</div>
             </div>
           </div>
 
@@ -3309,7 +3323,7 @@
             <span id="faqIcon_${f.id}" class="w-8 h-8 rounded-xl bg-[#F4F7FB] text-[#224D83] flex items-center justify-center font-bold shrink-0 transition-transform">+</span>
           </button>
           <div id="faqAns_${f.id}" class="hidden px-5 pb-5 pt-1 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100">
-            ${escapeHtml(f.answer)}
+            ${renderTextWithLinkButtons(f.answer)}
           </div>
         </div>
       `).join('');
