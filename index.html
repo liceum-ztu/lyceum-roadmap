@@ -2624,14 +2624,21 @@
     function toggleStageAccordion(stageId) {
       const key = String(stageId);
       if (!window.__expandedRoadmapStageIds) window.__expandedRoadmapStageIds = new Set();
-      const card = document.querySelector('[data-roadmap-stage="' + CSS.escape(key) + '"]');
-      const panel = document.getElementById('roadmap-panel-' + CSS.escape(key));
-      const toggle = card?.querySelector('.roadmap-accordion-toggle');
+      // Resolve the card by its data value rather than constructing a CSS selector
+      // from a database ID (IDs may contain characters requiring CSS escaping).
+      const card = Array.from(document.querySelectorAll('#roadmap [data-roadmap-stage]'))
+        .find(node => node.dataset.roadmapStage === key);
+      if (!card) return;
+      const panel = card.querySelector('.roadmap-accordion-panel');
+      const toggle = card.querySelector('.roadmap-accordion-toggle');
       const willExpand = !window.__expandedRoadmapStageIds.has(key);
       if (willExpand) window.__expandedRoadmapStageIds.add(key);
       else window.__expandedRoadmapStageIds.delete(key);
-      if (card) card.classList.toggle('is-expanded', willExpand);
-      if (panel) panel.hidden = !willExpand;
+      card.classList.toggle('is-expanded', willExpand);
+      if (panel) {
+        panel.hidden = !willExpand;
+        panel.setAttribute('aria-hidden', String(!willExpand));
+      }
       if (toggle) {
         toggle.setAttribute('aria-expanded', String(willExpand));
         const label = toggle.querySelector('.stage-detail-link');
