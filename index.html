@@ -2417,6 +2417,8 @@
         document.getElementById('pwaTrackerView')?.classList.add('hidden');
         return;
       }
+      // This view is available only to signed-in users, so progress tracking is enabled.
+      const canTrackProgress = true;
       const stages = portalData.stages.filter(s => s.published).sort((a, b) => a.order - b.order);
       const total = stages.length || 8;
       const doneCount = stages.filter(s => userCompletedStages.includes(s.id)).length;
