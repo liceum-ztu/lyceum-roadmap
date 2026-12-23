@@ -2581,7 +2581,7 @@
       const progressItems = document.getElementById('headerProgressItems');
       if (progressItems) progressItems.innerHTML = publishedStages.map(stage => {
         const checked = userCompletedStages.includes(stage.id);
-        return `<button type="button" onclick="event.stopPropagation(); toggleUserStageCompleted(decodeURIComponent(' + encodeURIComponent(String(stage.id)) + '))" aria-pressed="${checked}">
+        return `<button type="button" onclick="event.stopPropagation(); toggleUserStageCompleted(decodeURIComponent('${encodeURIComponent(String(stage.id))}'))" aria-pressed="${checked}">
           <span class="w-4 h-4 shrink-0 rounded border flex items-center justify-center ${checked ? 'bg-[#4CAD3B] border-[#4CAD3B] text-white' : 'border-slate-300'}">${checked ? '✓' : ''}</span>
           <span class="min-w-0 flex-1">Етап ${stage.order}. ${escapeHtml(stage.title)}</span>
           <span class="text-[10px] ${checked ? 'text-[#4CAD3B]' : 'text-slate-400'}">${checked ? 'Готово' : 'Не виконано'}</span>
