@@ -2581,7 +2581,7 @@
       const progressItems = document.getElementById('headerProgressItems');
       if (progressItems) progressItems.innerHTML = publishedStages.map(stage => {
         const checked = userCompletedStages.includes(stage.id);
-        return `<button type="button" onclick="event.stopPropagation(); toggleUserStageCompleted(${JSON.stringify(stage.id)})" aria-pressed="${checked}">
+        return `<button type="button" onclick="event.stopPropagation(); toggleUserStageCompleted(decodeURIComponent(' + encodeURIComponent(String(stage.id)) + '))" aria-pressed="${checked}">
           <span class="w-4 h-4 shrink-0 rounded border flex items-center justify-center ${checked ? 'bg-[#4CAD3B] border-[#4CAD3B] text-white' : 'border-slate-300'}">${checked ? '✓' : ''}</span>
           <span class="min-w-0 flex-1">Етап ${stage.order}. ${escapeHtml(stage.title)}</span>
           <span class="text-[10px] ${checked ? 'text-[#4CAD3B]' : 'text-slate-400'}">${checked ? 'Готово' : 'Не виконано'}</span>
@@ -2593,11 +2593,11 @@
         const stageDeadline = getStageDeadline(stage);
         const isOverdue = !!stageDeadline && stageDeadline.getTime() < Date.now();
         const expanded = window.__expandedRoadmapStageIds?.has(String(stage.id)) || false;
-        const stageKey = JSON.stringify(String(stage.id));
+        const stageKey = encodeURIComponent(String(stage.id));
         const safeId = escapeHtml(String(stage.id));
         return `
           <article class="roadmap-card-connector relative bg-white rounded-2xl p-5 border border-slate-200 shadow-sm ${isOverdue ? 'is-user-overdue' : (isCompleted ? 'is-user-completed' : '')} ${expanded ? 'is-expanded' : ''} group" data-roadmap-stage="${safeId}">
-            <button type="button" class="roadmap-accordion-toggle w-full text-left" onclick="toggleStageAccordion(${stageKey})" aria-expanded="${expanded}" aria-controls="roadmap-panel-${safeId}">
+            <button type="button" class="roadmap-accordion-toggle w-full text-left" onclick="openStageModal(decodeURIComponent('${stageKey}'))" aria-expanded="${expanded}" aria-controls="roadmap-panel-${safeId}">
               <div class="flex items-center justify-between gap-2 mb-4">
                 <div class="flex items-center gap-2.5">
                   <span class="w-9 h-9 rounded-xl ${st.numberBg} font-extrabold text-sm flex items-center justify-center shadow-sm">${stage.order}</span>
